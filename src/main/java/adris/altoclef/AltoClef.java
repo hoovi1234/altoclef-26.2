@@ -24,7 +24,7 @@ import baritone.Baritone;
 import baritone.altoclef.AltoClefSettings;
 import baritone.api.BaritoneAPI;
 import baritone.api.Settings;
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -165,7 +165,7 @@ public class AltoClef implements ModInitializer {
         // Tick with the client
         EventBus.subscribe(ClientTickEvent.class, evt -> onClientTick());
         // Render
-        EventBus.subscribe(ClientRenderEvent.class, evt -> onClientRenderOverlay(evt.stack));
+        EventBus.subscribe(ClientRenderEvent.class, evt -> onClientRenderOverlay(evt.graphics));
 
         // Playground
         Playground.IDLE_TEST_INIT_FUNCTION(this);
@@ -204,8 +204,8 @@ public class AltoClef implements ModInitializer {
         _inputControls.onTickPost();
     }
 
-    private void onClientRenderOverlay(PoseStack matrixStack) {
-        _commandStatusOverlay.render(this, matrixStack);
+    private void onClientRenderOverlay(GuiGraphicsExtractor graphics) {
+        _commandStatusOverlay.render(this, graphics);
     }
 
     /// GETTERS AND SETTERS

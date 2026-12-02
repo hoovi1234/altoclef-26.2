@@ -1,13 +1,13 @@
 package adris.altoclef.eventbus.events;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class ClientRenderEvent {
-    public PoseStack stack;
+    public GuiGraphicsExtractor graphics;
     public float tickDelta;
 
-    public ClientRenderEvent(PoseStack stack, float tickDelta) {
-        this.stack = stack;
+    public ClientRenderEvent(GuiGraphicsExtractor graphics, float tickDelta) {
+        this.graphics = graphics;
         this.tickDelta = tickDelta;
     }
 }
