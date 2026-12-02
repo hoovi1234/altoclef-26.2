@@ -11,11 +11,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.function.Consumer;
 import net.minecraft.client.multiplayer.ClientChunkCache;
-import net.minecraft.nbt.CompoundTag;
+import java.util.Map;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 @Mixin(ClientChunkCache.class)
 public class LoadChunkMixin {
@@ -24,7 +25,8 @@ public class LoadChunkMixin {
             method = "replaceWithPacketData",
             at = @At("RETURN")
     )
-    private void onLoadChunk(int x, int z, FriendlyByteBuf buf, CompoundTag nbt, Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> consumer, CallbackInfoReturnable<LevelChunk> ci) {
+    // 26.2: the heightmap CompoundTag parameter became a Map<Heightmap.Types, long[]>.
+    private void onLoadChunk(int x, int z, FriendlyByteBuf buf, Map<Heightmap.Types, long[]> heightmaps, Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> consumer, CallbackInfoReturnable<LevelChunk> ci) {
         EventBus.publish(new ChunkLoadEvent(ci.getReturnValue()));
     }
 
@@ -32,7 +34,8 @@ public class LoadChunkMixin {
             method = "drop",
             at = @At("TAIL")
     )
-    private void onChunkUnload(int x, int z, CallbackInfo ci) {
-        EventBus.publish(new ChunkUnloadEvent(new ChunkPos(x, z)));
+    // 26.2: drop(int, int) became drop(ChunkPos).
+    private void onChunkUnload(ChunkPos pos, CallbackInfo ci) {
+        EventBus.publish(new ChunkUnloadEvent(pos));
     }
 }

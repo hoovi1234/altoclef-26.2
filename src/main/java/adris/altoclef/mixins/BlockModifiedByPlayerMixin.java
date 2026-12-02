@@ -23,7 +23,7 @@ public class BlockModifiedByPlayerMixin {
             at = @At("HEAD")
     )
     public void onBlockBroken(Level world, BlockPos pos, BlockState state, Player player, CallbackInfo ci) {
-        if (player.level == world) {
+        if (player.level() == world) {
             BlockBrokenEvent evt = new BlockBrokenEvent();
             evt.blockPos = pos;
             evt.blockState = state;

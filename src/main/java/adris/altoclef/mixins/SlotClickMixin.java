@@ -11,7 +11,7 @@ import java.util.List;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -20,9 +20,9 @@ public class SlotClickMixin {
 
     @Redirect(
             method = "doClick",
-            at = @At(value="INVOKE", target="Lnet/minecraft/world/inventory/AbstractContainerMenu;doClick(IILnet/minecraft/world/inventory/ClickType;Lnet/minecraft/world/entity/player/Player;)V")
+            at = @At(value="INVOKE", target="Lnet/minecraft/world/inventory/AbstractContainerMenu;doClick(IILnet/minecraft/world/inventory/ContainerInput;Lnet/minecraft/world/entity/player/Player;)V")
     )
-    private void slotClick(AbstractContainerMenu self, int slotIndex, int button, ClickType actionType, Player player) {
+    private void slotClick(AbstractContainerMenu self, int slotIndex, int button, ContainerInput actionType, Player player) {
         // TODO: "self" is misleading, reread Mixin docs to understand the implications here.
 
         // This calculation is already done, BUT we also want a "before&after" type beat.

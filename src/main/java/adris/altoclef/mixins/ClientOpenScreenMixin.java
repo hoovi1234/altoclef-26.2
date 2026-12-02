@@ -2,7 +2,7 @@ package adris.altoclef.mixins;
 
 import adris.altoclef.eventbus.EventBus;
 import adris.altoclef.eventbus.events.ScreenOpenEvent;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.screens.Screen;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -11,7 +11,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 
-@Mixin(Minecraft.class)
+// 26.2: screens are opened through Gui#setScreen (Minecraft#setScreen was removed).
+@Mixin(Gui.class)
 public final class ClientOpenScreenMixin {
     @Inject(
             method = "setScreen",

@@ -2,14 +2,13 @@
   "required": true,
   "minVersion": "0.8",
   "package": "adris.altoclef.mixins",
-  "compatibilityLevel": "JAVA_8",
+  "compatibilityLevel": "JAVA_25",
   "mixins": [
     "AbstractFurnaceScreenHandlerAccessor",
     "BlockModifiedByPlayerMixin",
     "ClientBlockBreakAccessor",
     "ClientConnectionAccessor",
     "ClientInteractWithBlockMixin",
-    "ClientPlayerInteractionAccessor",
     "ClientUIMixin",
     "EntityAccessor",
     "GameOverlayMixin",
@@ -25,6 +24,7 @@
     "ClientTickMixin",
     "EntryMixin",
     "LoadChunkMixin",
+    "OptionInstanceAccessor",
     "PlayerCollidesWithEntityMixin"
   ],
   "injectors": {

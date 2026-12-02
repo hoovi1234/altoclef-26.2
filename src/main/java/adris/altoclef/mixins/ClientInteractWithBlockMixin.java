@@ -1,6 +1,7 @@
 package adris.altoclef.mixins;
 
-// ActionResult ClientPlayerInteractionManager.interactBlock(ClientPlayerEntity player, ClientWorld world, Hand hand, BlockHitResult hitResult);
+// 26.2: InteractionResult MultiPlayerGameMode.useItemOn(LocalPlayer player, InteractionHand hand, BlockHitResult blockHit);
+// (the ClientLevel parameter was dropped; the player's level is used instead)
 
 import adris.altoclef.eventbus.EventBus;
 import adris.altoclef.eventbus.events.BlockInteractEvent;
@@ -21,7 +22,8 @@ public final class ClientInteractWithBlockMixin {
             method = "useItemOn",
             at = @At("HEAD")
     )
-    private void onClientBlockInteract(LocalPlayer player, ClientLevel world, InteractionHand hand, BlockHitResult hitResult, CallbackInfoReturnable<InteractionResult> ci) {
+    private void onClientBlockInteract(LocalPlayer player, InteractionHand hand, BlockHitResult hitResult, CallbackInfoReturnable<InteractionResult> ci) {
+        ClientLevel world = (ClientLevel) player.level();
         //Debug.logMessage("(client) INTERACTED WITH: " + (hitResult != null? hitResult.getBlockPos() : "(nothing)"));
         if (hitResult != null) {
             EventBus.publish(new BlockInteractEvent(hitResult, world));
