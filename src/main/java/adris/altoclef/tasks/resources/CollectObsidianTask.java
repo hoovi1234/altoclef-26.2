@@ -1,5 +1,7 @@
 package adris.altoclef.tasks.resources;
 
+import net.minecraft.world.attribute.EnvironmentAttributes;
+
 import adris.altoclef.AltoClef;
 import adris.altoclef.Debug;
 import adris.altoclef.tasks.ResourceTask;
@@ -143,7 +145,7 @@ public class CollectObsidianTask extends ResourceTask {
             return new MineAndCollectTask(new ItemTarget(Items.OBSIDIAN, _count), new Block[]{Blocks.OBSIDIAN}, MiningRequirement.DIAMOND);
         }
 
-        if (!mod.getWorld().dimensionType().ultraWarm()) {
+        if (!mod.getWorld().environmentAttributes().getDimensionValue(EnvironmentAttributes.WATER_EVAPORATES)) {
             setDebugState("We can't place water, so we're wandering.");
             return new TimeoutWanderTask();
         }

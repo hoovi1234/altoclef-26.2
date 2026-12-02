@@ -165,7 +165,7 @@ public class PlaceBlockNearbyTask extends Task {
             //Debug.logMessage("TEMP: A: " + bpos);
             IPlayerContext ctx = mod.getClientBaritone().getPlayerContext();
             if (MovementHelper.canPlaceAgainst(ctx, bpos)) {
-                BlockPos placePos = bhit.getBlockPos().offset(bhit.getDirection().getNormal());
+                BlockPos placePos = bhit.getBlockPos().offset(bhit.getDirection().getUnitVec3i());
                 // Don't place inside the player.
                 if (WorldHelper.isInsidePlayer(mod, placePos)) {
                     return null;
@@ -197,7 +197,7 @@ public class PlaceBlockNearbyTask extends Task {
             }
             InteractionHand hand = InteractionHand.MAIN_HAND;
             assert Minecraft.getInstance().gameMode != null;
-            if (Minecraft.getInstance().gameMode.useItemOn(mod.getPlayer(), mod.getWorld(), hand, (BlockHitResult) mouseOver)  == InteractionResult.SUCCESS) {
+            if (Minecraft.getInstance().gameMode.useItemOn(mod.getPlayer(), hand, (BlockHitResult) mouseOver)  == InteractionResult.SUCCESS) {
                 mod.getPlayer().swing(hand);
                 _justPlaced = targetPlace;
                 Debug.logMessage("PRESSED");

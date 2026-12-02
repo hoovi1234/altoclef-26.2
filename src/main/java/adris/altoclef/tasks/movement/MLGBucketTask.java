@@ -1,5 +1,7 @@
 package adris.altoclef.tasks.movement;
 
+import net.minecraft.world.attribute.EnvironmentAttributes;
+
 import adris.altoclef.AltoClef;
 import adris.altoclef.Debug;
 import adris.altoclef.tasks.movement.MLGBucketTask.ConeClutchContext;
@@ -148,7 +150,7 @@ public class MLGBucketTask extends Task {
             setDebugState("Performing MLG");
             LookHelper.lookAt(mod, reachable.get());
             // Try water by default
-            boolean hasClutch = (!mod.getWorld().dimensionType().ultraWarm() && mod.getSlotHandler().forceEquipItem(Items.WATER_BUCKET));
+            boolean hasClutch = (!mod.getWorld().environmentAttributes().getDimensionValue(EnvironmentAttributes.WATER_EVAPORATES) && mod.getSlotHandler().forceEquipItem(Items.WATER_BUCKET));
             if (!hasClutch) {
                 // Go through our "clutch" items and see if any fit
                 for (Item tryEquip : _config.clutchItems) {
@@ -201,7 +203,7 @@ public class MLGBucketTask extends Task {
     }
 
     private void handleForwardVelocity(AltoClef mod, boolean newForwardTarget) {
-        if (mod.getPlayer().isOnGround() || _movingTorwards == null || WorldHelper.inRangeXZ(mod.getPlayer(), _movingTorwards, 0.05f)) {
+        if (mod.getPlayer().onGround() || _movingTorwards == null || WorldHelper.inRangeXZ(mod.getPlayer(), _movingTorwards, 0.05f)) {
             moveForwardBack(mod, 0);
             return;
         }
@@ -466,11 +468,11 @@ public class MLGBucketTask extends Task {
         // Copied from living entity I think, somewhere idk you get the picture.
         double baseFallDamage = Mth.ceil(totalFallDistance - 3.0F);
         // Be a bit conservative, assume MORE damage
-        return EntityHelper.calculateResultingPlayerDamage(player, DamageSource.FALL, baseFallDamage);
+        return EntityHelper.calculateResultingPlayerDamage(player, player.damageSources().fall(), baseFallDamage);
     }
 
     private boolean hasClutchItem(AltoClef mod) {
-        if (!mod.getWorld().dimensionType().ultraWarm() && mod.getItemStorage().hasItem(Items.WATER_BUCKET)) {
+        if (!mod.getWorld().environmentAttributes().getDimensionValue(EnvironmentAttributes.WATER_EVAPORATES) && mod.getItemStorage().hasItem(Items.WATER_BUCKET)) {
             return true;
         }
         return _config.clutchItems.stream().anyMatch(item -> mod.getItemStorage().hasItem(item));
@@ -489,7 +491,7 @@ public class MLGBucketTask extends Task {
 
     @Override
     public boolean isFinished(AltoClef mod) {
-        return mod.getPlayer().isSwimming() || mod.getPlayer().isInWater() || mod.getPlayer().isOnGround() || mod.getPlayer().onClimbable();
+        return mod.getPlayer().isSwimming() || mod.getPlayer().isInWater() || mod.getPlayer().onGround() || mod.getPlayer().onClimbable();
     }
 
     @Override

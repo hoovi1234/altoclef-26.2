@@ -148,7 +148,7 @@ public class LocateStrongholdCoordinatesTask extends Task {
                 assert Minecraft.getInstance().gameMode != null;
                 if (_throwTimer.elapsed()) {
                     if (LookHelper.tryAvoidingInteractable(mod)) {
-                        Minecraft.getInstance().gameMode.useItem(mod.getPlayer(), mod.getWorld(), InteractionHand.MAIN_HAND);
+                        Minecraft.getInstance().gameMode.useItem(mod.getPlayer(), InteractionHand.MAIN_HAND);
                         //MinecraftClient.getInstance().options.keyUse.setPressed(true);
                         _throwTimer.reset();
                     }
@@ -176,7 +176,7 @@ public class LocateStrongholdCoordinatesTask extends Task {
         if(_strongholdEstimatePos==null){
             return Optional.empty();
         }
-        return Optional.of(new BlockPos(_strongholdEstimatePos));
+        return Optional.of(BlockPos.containing(_strongholdEstimatePos));
     }
 
     @Override

@@ -1,5 +1,6 @@
 package adris.altoclef.tasks.resources;
 
+import net.minecraft.world.phys.EntityHitResult;
 import adris.altoclef.AltoClef;
 import adris.altoclef.Debug;
 import adris.altoclef.TaskCatalogue;
@@ -182,7 +183,7 @@ public class TradeWithPiglinsTask extends ResourceTask {
             setDebugState("Trading with piglin");
 
             if (mod.getSlotHandler().forceEquipItem(Items.GOLD_INGOT)) {
-                mod.getController().interact(mod.getPlayer(), entity, InteractionHand.MAIN_HAND);
+                mod.getController().interact(mod.getPlayer(), entity, new EntityHitResult(entity), InteractionHand.MAIN_HAND);
                 _intervalTimeout.reset();
             }
             return null;

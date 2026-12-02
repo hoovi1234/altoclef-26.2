@@ -121,7 +121,7 @@ public class KillEnderDragonWithBedsTask extends Task {
                         //}
                     }
                 } else {
-                    if (mod.getPlayer().isOnGround()) {
+                    if (mod.getPlayer().onGround()) {
                         // Jump
                         mod.getInputControls().tryPress(Input.JUMP);
                     }
@@ -129,7 +129,7 @@ public class KillEnderDragonWithBedsTask extends Task {
             } else {
                 setDebugState("Wait for it...");
                 // Make sure we're standing on the ground so we don't blow ourselves up lmfao
-                if (!mod.getPlayer().isOnGround()) {
+                if (!mod.getPlayer().onGround()) {
                     // Wait to fall
                     return null;
                 }

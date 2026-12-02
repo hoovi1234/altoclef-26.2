@@ -63,7 +63,7 @@ public class GetToOuterEndIslandsTask extends Task {
             }
             GoalAnd goal = makeGoal(gateway);
             Debug.logMessage(mod.getPlayer().blockPosition().toString());
-            if (!goal.isInGoal(mod.getPlayer().blockPosition()) || !mod.getPlayer().isOnGround()) {
+            if (!goal.isInGoal(mod.getPlayer().blockPosition()) || !mod.getPlayer().onGround()) {
                 mod.getClientBaritone().getCustomGoalProcess().setGoal(goal);
                 if (!mod.getClientBaritone().getPathingBehavior().isPathing()) {
                     mod.getClientBaritone().getCustomGoalProcess().path();

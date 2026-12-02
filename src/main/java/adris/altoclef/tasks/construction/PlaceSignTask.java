@@ -1,5 +1,7 @@
 package adris.altoclef.tasks.construction;
 
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
 import adris.altoclef.AltoClef;
 import adris.altoclef.Debug;
 import adris.altoclef.TaskCatalogue;
@@ -73,7 +75,7 @@ public class PlaceSignTask extends Task {
     }
 
     private Task editSign(AltoClef mod) {
-        SignEditScreen screen = (SignEditScreen) Minecraft.getInstance().screen;
+        SignEditScreen screen = (SignEditScreen) Minecraft.getInstance().gui.screen();
         assert screen != null;
 
         StringBuilder currentLine = new StringBuilder();
@@ -97,12 +99,12 @@ public class PlaceSignTask extends Task {
                 }
 
                 // Add newline
-                screen.keyPressed(257, 36, 0);
+                screen.keyPressed(new KeyEvent(257, 36, 0));
                 //Debug.logMessage("NEW LINE ADDED BEFORE: " + c);
             }
             // keycode don't matter
             //int keyCode = java.awt.event.KeyEvent.getExtendedKeyCodeForChar(c);
-            screen.charTyped(c, -1);
+            screen.charTyped(new CharacterEvent(c));
             //screen.keyPressed(keyCode, -1, )
         }
         screen.onClose();
@@ -147,6 +149,6 @@ public class PlaceSignTask extends Task {
     }
 
     private boolean editingSign() {
-        return Minecraft.getInstance().screen instanceof SignEditScreen;
+        return Minecraft.getInstance().gui.screen() instanceof SignEditScreen;
     }
 }

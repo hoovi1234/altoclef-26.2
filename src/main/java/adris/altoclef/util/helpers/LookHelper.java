@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.inventory.InventoryMenu;
@@ -35,7 +35,7 @@ public interface LookHelper {
             assert Minecraft.getInstance().player != null;
             reachable = RotationUtils.reachable(ctx.player(), target, ctx.playerController().getBlockReachDistance());
         } else {
-            Vec3i sideVector = side.getNormal();
+            Vec3i sideVector = side.getUnitVec3i();
             Vec3 centerOffset = new Vec3(0.5 + sideVector.getX() * 0.5, 0.5 + sideVector.getY() * 0.5, 0.5 + sideVector.getZ() * 0.5);
 
             Vec3 sidePoint = centerOffset.add(target.getX(), target.getY(), target.getZ());
@@ -103,7 +103,7 @@ public interface LookHelper {
     }
 
     static Vec3 toVec3d(Rotation rotation) {
-        return RotationUtils.calcVector3dFromRotation(rotation);
+        return RotationUtils.calcLookDirectionFromRotation(rotation);
     }
 
     static BlockHitResult raycast(Entity entity, Vec3 start, Vec3 end, double maxRange) {
@@ -111,7 +111,7 @@ public interface LookHelper {
         if (delta.lengthSqr() > maxRange * maxRange) {
             end = start.add(delta.normalize().scale(maxRange));
         }
-        return entity.level.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
+        return entity.level().clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity));
     }
 
     static BlockHitResult raycast(Entity entity, Vec3 end, double maxRange) {
@@ -178,7 +178,7 @@ public interface LookHelper {
         HitResult result = Minecraft.getInstance().hitResult;
         if (result == null) return false;
         if (result.getType() == HitResult.Type.BLOCK) {
-            return WorldHelper.isInteractableBlock(mod, new BlockPos(result.getLocation()));
+            return WorldHelper.isInteractableBlock(mod, BlockPos.containing(result.getLocation()));
         } else if (result.getType() == HitResult.Type.ENTITY) {
             if (result instanceof EntityHitResult) {
                 Entity entity = ((EntityHitResult) result).getEntity();
@@ -212,7 +212,7 @@ public interface LookHelper {
     static void lookAt(AltoClef mod, BlockPos toLook, Direction side) {
         Vec3 target = new Vec3(toLook.getX() + 0.5, toLook.getY() + 0.5, toLook.getZ() + 0.5);
         if (side != null) {
-            target.add(side.getNormal().getX() * 0.5, side.getNormal().getY() * 0.5, side.getNormal().getZ() * 0.5);
+            target.add(side.getUnitVec3i().getX() * 0.5, side.getUnitVec3i().getY() * 0.5, side.getUnitVec3i().getZ() * 0.5);
         }
         lookAt(mod, target);
     }

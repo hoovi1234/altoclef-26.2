@@ -44,11 +44,11 @@ public class SimpleChunkTracker {
     }
 
     public boolean isChunkLoaded(ChunkPos pos) {
-        return !(_mod.getWorld().getChunk(pos.x, pos.z) instanceof EmptyLevelChunk);
+        return !(_mod.getWorld().getChunk(pos.x(), pos.z()) instanceof EmptyLevelChunk);
     }
 
     public boolean isChunkLoaded(BlockPos pos) {
-        return isChunkLoaded(new ChunkPos(pos));
+        return isChunkLoaded(ChunkPos.containing(pos));
     }
 
     public List<ChunkPos> getLoadedChunks() {

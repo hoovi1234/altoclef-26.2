@@ -27,7 +27,7 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.boss.EnderDragonPart;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.enderdragon.phases.DragonPhaseInstance;
@@ -112,7 +112,7 @@ public class KillEnderDragonTask extends Task {
         }
 
         if (!isRailingOnDragon() && _lookDownTimer.elapsed()) {
-            if (mod.getPlayer().isOnGround()) {
+            if (mod.getPlayer().onGround()) {
                 _lookDownTimer.reset();
                 mod.getClientBaritone().getLookBehavior().updateTarget(new Rotation(0f, -90f), true);
             }
@@ -296,7 +296,7 @@ public class KillEnderDragonTask extends Task {
                         Rotation targetRotation = RotationUtils.calcRotationFromVec3d(mod.getClientBaritone().getPlayerContext().playerHead(), targetLookPos, mod.getClientBaritone().getPlayerContext().playerRotations());
                         mod.getClientBaritone().getLookBehavior().updateTarget(targetRotation, true);
                         // Also look towards da dragon
-                        Minecraft.getInstance().options.autoJump = false;
+                        Minecraft.getInstance().options.autoJump().set(false);
                         mod.getClientBaritone().getInputOverrideHandler().setInputForceState(Input.MOVE_FORWARD, true);
                         hit(mod);
                     } else {

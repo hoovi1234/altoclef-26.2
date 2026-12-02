@@ -142,7 +142,7 @@ public class PickupDroppedItemTask extends AbstractDoToClosestObjectTask<ItemEnt
 
     @Override
     protected Vec3 getPos(AltoClef mod, ItemEntity obj) {
-        if (!obj.isOnGround() && !obj.isInWater()) {
+        if (!obj.onGround() && !obj.isInWater()) {
             // Assume we'll land down one or two blocks from here. We could do this more advanced but whatever.
             BlockPos p = obj.blockPosition();
             if (!WorldHelper.isSolid(mod, p.below(3))) {

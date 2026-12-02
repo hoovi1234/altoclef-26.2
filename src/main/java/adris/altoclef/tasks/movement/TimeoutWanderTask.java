@@ -40,7 +40,7 @@ public class TimeoutWanderTask extends Task implements ITaskRequiresGrounded {
                 Blocks.SMALL_DRIPLEAF,
                 Blocks.TALL_GRASS,
                 Blocks.SNOW,
-                Blocks.GRASS
+                Blocks.SHORT_GRASS
         ));
     }
 

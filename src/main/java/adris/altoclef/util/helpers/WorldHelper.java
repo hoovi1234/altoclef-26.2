@@ -1,5 +1,10 @@
 package adris.altoclef.util.helpers;
 
+import net.minecraft.world.level.block.Portal;
+import net.minecraft.world.entity.PortalProcessor;
+import net.minecraft.util.Mth;
+import net.minecraft.world.attribute.EnvironmentAttributes;
+
 import adris.altoclef.AltoClef;
 import adris.altoclef.mixins.ClientConnectionAccessor;
 import adris.altoclef.mixins.EntityAccessor;
@@ -28,7 +33,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CartographyTableBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.CraftingTableBlock;
-import net.minecraft.world.level.block.EnchantmentTableBlock;
+import net.minecraft.world.level.block.EnchantingTableBlock;
 import net.minecraft.world.level.block.EnderChestBlock;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -71,10 +76,10 @@ public interface WorldHelper {
     }
 
     static Vec3i toVec3i(Vec3 pos) {
-        return new Vec3i(pos.x(), pos.y(), pos.z());
+        return new Vec3i(Mth.floor(pos.x()), Mth.floor(pos.y()), Mth.floor(pos.z()));
     }
     static BlockPos toBlockPos(Vec3 pos) {
-        return new BlockPos(pos.x(), pos.y(), pos.z());
+        return BlockPos.containing(pos.x(), pos.y(), pos.z());
     }
 
     static boolean isSourceBlock(AltoClef mod, BlockPos pos, boolean onlyAcceptStill) {
@@ -117,8 +122,8 @@ public interface WorldHelper {
     static Dimension getCurrentDimension() {
         ClientLevel world = Minecraft.getInstance().level;
         if (world == null) return Dimension.OVERWORLD;
-        if (world.dimensionType().ultraWarm()) return Dimension.NETHER;
-        if (world.dimensionType().natural()) return Dimension.OVERWORLD;
+        if (world.environmentAttributes().getDimensionValue(EnvironmentAttributes.WATER_EVAPORATES)) return Dimension.NETHER;
+        if (world.dimension() == Level.OVERWORLD) return Dimension.OVERWORLD;
         return Dimension.END;
     }
 
@@ -229,7 +234,8 @@ public interface WorldHelper {
     static boolean isInNetherPortal(AltoClef mod) {
         if (mod.getPlayer() == null)
             return false;
-        return ((EntityAccessor)mod.getPlayer()).isInNetherPortal();
+        PortalProcessor portal = ((EntityAccessor)mod.getPlayer()).altoclef$getPortalProcess();
+        return portal != null && portal.isInsidePortalThisTick() && portal.isSamePortal((Portal) Blocks.NETHER_PORTAL);
     }
 
     static boolean dangerousToBreakIfRightAbove(AltoClef mod, BlockPos toBreak) {
@@ -305,7 +311,7 @@ public interface WorldHelper {
                 || block instanceof AbstractFurnaceBlock
                 || block instanceof LoomBlock
                 || block instanceof CartographyTableBlock
-                || block instanceof EnchantmentTableBlock
+                || block instanceof EnchantingTableBlock
                 || block instanceof RedStoneOreBlock
                 || block instanceof BarrelBlock
         );
@@ -320,8 +326,8 @@ public interface WorldHelper {
     }
     
     static Iterable<BlockPos> getBlocksTouchingBox(AltoClef mod, AABB box) {
-        BlockPos min = new BlockPos(box.minX, box.minY, box.minZ);
-        BlockPos max = new BlockPos(box.maxX, box.maxY, box.maxZ);
+        BlockPos min = BlockPos.containing(box.minX, box.minY, box.minZ);
+        BlockPos max = BlockPos.containing(box.maxX, box.maxY, box.maxZ);
         return scanRegion(mod, min, max);
     }
 
@@ -374,7 +380,7 @@ public interface WorldHelper {
         if (state.getBlock() instanceof SpawnerBlock) {
             BlockEntity be = mod.getWorld().getBlockEntity(pos);
             if (be instanceof SpawnerBlockEntity blockEntity) {
-                return blockEntity.getSpawner().getOrCreateDisplayEntity(mod.getWorld());
+                return blockEntity.getSpawner().getOrCreateDisplayEntity(mod.getWorld(), pos);
             }
         }
         return null;
@@ -412,7 +418,7 @@ public interface WorldHelper {
             // You can sleep during thunderstorms
             if (world.isThundering() && world.isRaining())
                 return true;
-            time = (int)(world.getDayTime() % 24000);
+            time = (int)(world.getOverworldClockTime() % 24000);
         }
         // https://minecraft.fandom.com/wiki/Daylight_cycle
         return 12542 <= time && time <= 23992;

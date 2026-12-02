@@ -1,5 +1,8 @@
 package adris.altoclef.tasks.speedrun;
 
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.core.Holder;
 import adris.altoclef.AltoClef;
 import adris.altoclef.Debug;
 import adris.altoclef.TaskCatalogue;
@@ -112,10 +115,9 @@ public class BeatMinecraft2Task extends Task {
 
     // We don't want curse of binding
     private static final Predicate<ItemStack> _noCurseOfBinding = stack -> {
-        boolean hasBinding = false;
-        for (Tag elm : stack.getEnchantmentTags()) {
-            CompoundTag comp = (CompoundTag) elm;
-            if (comp.getString("id").equals("minecraft:binding_curse")) {
+        // 26.2: enchantments are a data component keyed by registry holders instead of NBT tags.
+        for (Holder<Enchantment> enchantment : stack.getEnchantments().keySet()) {
+            if (enchantment.is(Enchantments.BINDING_CURSE)) {
                 return false;
             }
         }
@@ -768,7 +770,7 @@ public class BeatMinecraft2Task extends Task {
             Vec3 average = frames.stream()
                     .reduce(Vec3.ZERO, (accum, bpos) -> accum.add(bpos.getX() + 0.5, bpos.getY() + 0.5, bpos.getZ() + 0.5), Vec3::add)
                     .scale(1.0f / frames.size());
-            return new BlockPos(average.x, average.y, average.z);
+            return BlockPos.containing(average.x, average.y, average.z);
         }
         return null;
     }
@@ -786,7 +788,7 @@ public class BeatMinecraft2Task extends Task {
 
     @Override
     public boolean isFinished(AltoClef mod) {
-        return Minecraft.getInstance().screen instanceof WinScreen;
+        return Minecraft.getInstance().gui.screen() instanceof WinScreen;
     }
 
     // Just a helpful utility to reduce reuse recycle.
