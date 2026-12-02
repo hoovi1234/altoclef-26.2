@@ -1,14 +1,13 @@
 package adris.altoclef.util;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.recipe.Ingredient;
-import net.minecraft.recipe.Recipe;
-import net.minecraft.recipe.RecipeManager;
-
 import java.util.*;
 import java.util.stream.Collectors;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeManager;
 
 /**
  * For crafting table/inventory recipe book crafting, we need to figure out identifiers given a recipe.
@@ -17,10 +16,10 @@ public class JankCraftingRecipeMapping {
     private static final HashMap<Item, List<Recipe>> _recipeMapping = new HashMap<>();
 
     private static void reloadRecipeMapping() {
-        if (MinecraftClient.getInstance().getNetworkHandler() != null) {
-            RecipeManager recipes = MinecraftClient.getInstance().getNetworkHandler().getRecipeManager();
-            for (Recipe recipe : recipes.values()) {
-                Item output = recipe.getOutput().getItem();
+        if (Minecraft.getInstance().getConnection() != null) {
+            RecipeManager recipes = Minecraft.getInstance().getConnection().getRecipeManager();
+            for (Recipe recipe : recipes.getRecipes()) {
+                Item output = recipe.getResultItem().getItem();
                 if (!_recipeMapping.containsKey(output)) {
                     _recipeMapping.put(output, new ArrayList<>());
                 }
@@ -46,7 +45,7 @@ public class JankCraftingRecipeMapping {
                     outer:
                     for (int i = 0; i < toSatisfy.size(); ++i) {
                         ItemTarget check = toSatisfy.get(i);
-                        for (ItemStack match : checkIngredient.getMatchingStacks()) {
+                        for (ItemStack match : checkIngredient.getItems()) {
                             if (check.matches(match.getItem())) {
                                 toSatisfy.remove(i);
                                 break outer;

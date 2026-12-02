@@ -1,12 +1,12 @@
 package adris.altoclef.eventbus.events;
 
-import net.minecraft.client.util.math.MatrixStack;
+import com.mojang.blaze3d.vertex.PoseStack;
 
 public class ClientRenderEvent {
-    public MatrixStack stack;
+    public PoseStack stack;
     public float tickDelta;
 
-    public ClientRenderEvent(MatrixStack stack, float tickDelta) {
+    public ClientRenderEvent(PoseStack stack, float tickDelta) {
         this.stack = stack;
         this.tickDelta = tickDelta;
     }

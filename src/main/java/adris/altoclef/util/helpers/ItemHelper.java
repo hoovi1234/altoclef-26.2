@@ -2,20 +2,20 @@ package adris.altoclef.util.helpers;
 
 import adris.altoclef.AltoClef;
 import adris.altoclef.util.WoodType;
-import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.LeavesBlock;
-import net.minecraft.block.MapColor;
-import net.minecraft.block.entity.AbstractFurnaceBlockEntity;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.tag.BlockTags;
-import net.minecraft.tag.TagKey;
-import net.minecraft.util.DyeColor;
-import net.minecraft.util.registry.Registry;
 import java.util.*;
+import net.minecraft.core.Registry;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.material.MaterialColor;
 
 /**
  * Helper functions and definitions for useful groupings of items
@@ -25,11 +25,11 @@ public class ItemHelper {
     public static String stripItemName(Item item) {
         String[] possibilities = new String[]{"item.minecraft.", "block.minecraft."};
         for (String possible : possibilities) {
-            if (item.getTranslationKey().startsWith(possible)) {
-                return item.getTranslationKey().substring(possible.length());
+            if (item.getDescriptionId().startsWith(possible)) {
+                return item.getDescriptionId().substring(possible.length());
             }
         }
-        return item.getTranslationKey();
+        return item.getDescriptionId();
     }
 
     public static Item[] blocksToItems(Block[] blocks) {
@@ -44,7 +44,7 @@ public class ItemHelper {
         ArrayList<Block> result = new ArrayList<>();
         for (Item item : items) {
             if (item instanceof BlockItem) {
-                Block b = Block.getBlockFromItem(item);
+                Block b = Block.byItem(item);
                 if (b != null && b != Blocks.AIR) {
                     result.add(b);
                 }
@@ -145,7 +145,7 @@ public class ItemHelper {
         }
     };
     // This is kinda jank ngl
-    private static final Map<MapColor, ColorfulItems> _colorMap = new HashMap<MapColor, ColorfulItems>() {
+    private static final Map<MaterialColor, ColorfulItems> _colorMap = new HashMap<MaterialColor, ColorfulItems>() {
         {
             p(DyeColor.RED, "red", Items.RED_DYE, Items.RED_WOOL, Items.RED_BED, Items.RED_CARPET, Items.RED_STAINED_GLASS, Items.RED_STAINED_GLASS_PANE, Items.RED_TERRACOTTA, Items.RED_GLAZED_TERRACOTTA, Items.RED_CONCRETE, Items.RED_CONCRETE_POWDER, Items.RED_BANNER, Items.RED_SHULKER_BOX, Blocks.RED_WALL_BANNER);
             p(DyeColor.WHITE, "white", Items.WHITE_DYE, Items.WHITE_WOOL, Items.WHITE_BED, Items.WHITE_CARPET, Items.WHITE_STAINED_GLASS, Items.WHITE_STAINED_GLASS_PANE, Items.WHITE_TERRACOTTA, Items.WHITE_GLAZED_TERRACOTTA, Items.WHITE_CONCRETE, Items.WHITE_CONCRETE_POWDER, Items.WHITE_BANNER, Items.WHITE_SHULKER_BOX, Blocks.WHITE_WALL_BANNER);
@@ -167,7 +167,7 @@ public class ItemHelper {
         }
 
         void p(DyeColor color, String colorName, Item dye, Item wool, Item bed, Item carpet, Item stainedGlass, Item stainedGlassPane, Item terracotta, Item glazedTerracotta, Item concrete, Item concretePowder, Item banner, Item shulker, Block wallBanner) {
-            put(color.getMapColor(), new ColorfulItems(color, colorName, dye, wool, bed, carpet, stainedGlass, stainedGlassPane, terracotta, glazedTerracotta, concrete, concretePowder, banner, shulker, wallBanner));
+            put(color.getMaterialColor(), new ColorfulItems(color, colorName, dye, wool, bed, carpet, stainedGlass, stainedGlassPane, terracotta, glazedTerracotta, concrete, concretePowder, banner, shulker, wallBanner));
         }
     };
     private static final Map<WoodType, WoodItems> _woodMap = new HashMap<WoodType, WoodItems>() {
@@ -238,12 +238,12 @@ public class ItemHelper {
         return _planksToLogs.getOrDefault(plankItem, null);
     }
 
-    public static ColorfulItems getColorfulItems(MapColor color) {
+    public static ColorfulItems getColorfulItems(MaterialColor color) {
         return _colorMap.get(color);
     }
 
     public static ColorfulItems getColorfulItems(DyeColor color) {
-        return getColorfulItems(color.getMapColor());
+        return getColorfulItems(color.getMaterialColor());
     }
 
     public static Collection<ColorfulItems> getColorfulItems() {
@@ -293,7 +293,7 @@ public class ItemHelper {
     }
 
     public static boolean isOfBlockType(Block b, TagKey<Block> tag) {
-        return Registry.BLOCK.getKey(b).map(e -> Registry.BLOCK.entryOf(e).streamTags().anyMatch(t -> t == tag)).orElse(false);
+        return Registry.BLOCK.getResourceKey(b).map(e -> Registry.BLOCK.getHolderOrThrow(e).tags().anyMatch(t -> t == tag)).orElse(false);
     }
 
     public static class ColorfulItems {
@@ -379,7 +379,7 @@ public class ItemHelper {
     }
 
     private static boolean isStackProtected(AltoClef mod, ItemStack stack) {
-        if (stack.hasCustomName() && mod.getModSettings().getDontThrowAwayCustomNameItems())
+        if (stack.hasCustomHoverName() && mod.getModSettings().getDontThrowAwayCustomNameItems())
             return true;
         return mod.getBehaviour().isProtected(stack.getItem()) || mod.getModSettings().isImportant(stack.getItem());
     }
@@ -395,15 +395,15 @@ public class ItemHelper {
 
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     public static boolean canStackTogether(ItemStack from, ItemStack to) {
-        if (to.isEmpty() && from.getCount() <= from.getMaxCount())
+        if (to.isEmpty() && from.getCount() <= from.getMaxStackSize())
             return true;
-        return to.getItem().equals(from.getItem()) && (from.getCount() + to.getCount() < to.getMaxCount());
+        return to.getItem().equals(from.getItem()) && (from.getCount() + to.getCount() < to.getMaxStackSize());
     }
 
     private static Map<Item, Integer> _fuelTimeMap = null;
     private static Map<Item, Integer> getFuelTimeMap() {
         if (_fuelTimeMap == null) {
-            _fuelTimeMap = AbstractFurnaceBlockEntity.createFuelTimeMap();
+            _fuelTimeMap = AbstractFurnaceBlockEntity.getFuel();
         }
         return _fuelTimeMap;
     }

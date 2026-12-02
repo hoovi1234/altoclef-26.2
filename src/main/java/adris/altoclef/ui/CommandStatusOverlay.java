@@ -3,12 +3,11 @@ package adris.altoclef.ui;
 import adris.altoclef.AltoClef;
 import adris.altoclef.Debug;
 import adris.altoclef.tasksystem.Task;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.util.math.MatrixStack;
-
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Collections;
 import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.time.ZoneId;
@@ -20,7 +19,7 @@ public class CommandStatusOverlay {
     private long _timeRunning;
     private long _lastTime = 0;
 
-    public void render(AltoClef mod, MatrixStack matrixstack) {
+    public void render(AltoClef mod, PoseStack matrixstack) {
         if (mod.getModSettings().shouldShowTaskChain()) {
             List<Task> tasks = Collections.emptyList();
             if (mod.getTaskRunner().getCurrentTaskChain() != null) {
@@ -28,18 +27,18 @@ public class CommandStatusOverlay {
             }
 
             int color = 0xFFFFFFFF;
-            drawTaskChain(MinecraftClient.getInstance().textRenderer, matrixstack, 0, 0, color, 10, tasks, mod);
+            drawTaskChain(Minecraft.getInstance().font, matrixstack, 0, 0, color, 10, tasks, mod);
         }
     }
     private DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm:ss.SSS").withZone(ZoneId.from(ZoneOffset.of("+00:00"))); // The date formatter
-    private void drawTaskChain(TextRenderer renderer, MatrixStack stack, float dx, float dy, int color, int maxLines, List<Task> tasks, AltoClef mod) {
+    private void drawTaskChain(Font renderer, PoseStack stack, float dx, float dy, int color, int maxLines, List<Task> tasks, AltoClef mod) {
         if (tasks.size() == 0) {
             renderer.draw(stack, " (no task running) ", dx, dy, color);
             if (_lastTime+10000 < Instant.now().toEpochMilli() && mod.getModSettings().shouldShowTimer()) {//if it doesn't run any task in 10 secs
                 _timeRunning = Instant.now().toEpochMilli();//reset the timer
             }
         } else {
-            float fontHeight = renderer.fontHeight;
+            float fontHeight = renderer.lineHeight;
             if (mod.getModSettings().shouldShowTimer()) { //If it's enabled
                 _lastTime = Instant.now().toEpochMilli(); //keep the last time for the timer reset
                 String _realTime = DATE_TIME_FORMATTER.format(Instant.now().minusMillis(_timeRunning)); //Format the running time to string

@@ -9,14 +9,14 @@ import adris.altoclef.util.ItemTarget;
 import adris.altoclef.util.helpers.StorageHelper;
 import adris.altoclef.util.slots.PlayerSlot;
 import adris.altoclef.util.slots.Slot;
-import net.minecraft.item.ArmorItem;
-import net.minecraft.item.Item;
-import net.minecraft.screen.PlayerScreenHandler;
 import org.apache.commons.lang3.ArrayUtils;
 
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.function.Predicate;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.Item;
 
 public class EquipArmorTask extends Task {
 
@@ -52,12 +52,12 @@ public class EquipArmorTask extends Task {
                 Debug.logWarning("Item " + targetArmor + " is not armor! Will not equip.");
             } else {
                 if (!StorageHelper.isArmorEquipped(mod, item)) {
-                    if (!(mod.getPlayer().currentScreenHandler instanceof PlayerScreenHandler)) {
+                    if (!(mod.getPlayer().containerMenu instanceof InventoryMenu)) {
                         StorageHelper.closeScreen();
                     }
-                    Slot toMove = PlayerSlot.getEquipSlot(item.getSlotType());
+                    Slot toMove = PlayerSlot.getEquipSlot(item.getSlot());
                     if (toMove == null) {
-                        Debug.logWarning("Invalid armor equip slot for item " + item.getTranslationKey() + ": " + item.getSlotType());
+                        Debug.logWarning("Invalid armor equip slot for item " + item.getDescriptionId() + ": " + item.getSlot());
                     }
                     return new MoveItemToSlotFromInventoryTask(targetArmor, toMove);
                 }

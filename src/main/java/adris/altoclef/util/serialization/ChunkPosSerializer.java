@@ -1,9 +1,8 @@
 package adris.altoclef.util.serialization;
 
-import net.minecraft.util.math.ChunkPos;
-
 import java.util.Arrays;
 import java.util.Collection;
+import net.minecraft.world.level.ChunkPos;
 
 public class ChunkPosSerializer extends AbstractVectorSerializer<ChunkPos> {
     @Override
