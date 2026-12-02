@@ -55,7 +55,9 @@ Has some schematic support, command macros and a few utility features. Will even
 
 ### Versions
 
-This is a **fabric only** mod, currently only available for **Minecraft 1.18**.
+This is a **fabric only** mod. This fork targets **Minecraft 26.2** (Fabric Loader 0.20.1+, Java 25) and ships with
+AltoClef's Baritone fork bundled in the jar. See [PORTING_NOTES.md](PORTING_NOTES.md) for what changed from the
+1.18.2 version and what still needs testing.
 
 For older MC versions, try [multiconnect](https://www.curseforge.com/minecraft/mc-mods/multiconnect) (NOTE: multiconnect is untested and not affiliated with altoclef, use at your own risk!)
 
