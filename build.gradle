@@ -40,10 +40,16 @@ dependencies {
     if (project.hasProperty("altoclef.development")) {
         // Use a local Baritone checkout built with `./gradlew -Pavailable_loaders=fabric :fabric:build`.
         // Defaults to ../baritone next to this repository; override with -Paltoclef.baritoneDir=<path>.
-        def baritoneDir = file(project.findProperty("altoclef.baritoneDir") ?: "../baritone")
-        def baritoneJars = fileTree(new File(baritoneDir, "dist")) { include "baritone-unoptimized-fabric-*.jar" }
-        implementation baritoneJars
-        include baritoneJars
+        // Loom can only nest module dependencies, so the jar in dist/ is exposed through a flatDir repository.
+        def baritoneDist = new File(file(project.findProperty("altoclef.baritoneDir") ?: "../baritone"), "dist")
+        def baritoneJar = baritoneDist.listFiles()?.find { it.name ==~ /baritone-unoptimized-fabric-.+\.jar/ }
+        if (baritoneJar == null) {
+            throw new GradleException("No baritone-unoptimized-fabric-*.jar in ${baritoneDist}. Build Baritone first (see develop.md).")
+        }
+        repositories.flatDir { dirs baritoneDist }
+        def baritoneVersion = baritoneJar.name - "baritone-unoptimized-fabric-" - ".jar"
+        implementation "baritone:baritone-unoptimized-fabric:${baritoneVersion}"
+        include "baritone:baritone-unoptimized-fabric:${baritoneVersion}"
     } else {
         throw new GradleException("Baritone for 26.2 is not wired into the build yet (see PORTING_NOTES.md section 3.3). " +
                 "Build with -Paltoclef.development for now.")
