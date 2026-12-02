@@ -1,6 +1,12 @@
 # Porting AltoClef: Fabric 1.18.2 → Fabric 26.2
 
-Status: **plan only, awaiting review.** No code or build files have changed yet.
+Status: **in progress.**
+
+- ✅ Plan reviewed.
+- ✅ Gradle 9.8.2 / Loom 1.19.7 on 1.18.2.
+- ✅ Yarn → Mojang names on 1.18.2. It builds, and all 22 mixin targets were checked.
+- ✅ Baritone hooks forward-ported to `v1.19.0` (local, see §3.2).
+- ⏳ Jump to 26.2.
 
 Baseline: `origin/main` at `af22e3b`, which matches the upstream
 `gaucho-matrero/altoclef` commit. That baseline is Minecraft 1.18.2, Yarn
@@ -46,73 +52,92 @@ fork and kiaclef only as read-only references when a translation is unclear.
 I won't merge or cherry-pick them. If you'd rather start from MiranCZ (a smaller
 jump, but different behavior), tell me and I'll re-plan.
 
-## 3. Baritone: the main risk
+## 3. Baritone
+
+### 3.1 Why stock Baritone isn't enough
 
 AltoClef needs **gaucho-matrero's Baritone fork**, not stock Baritone:
 
 - `baritone.altoclef.AltoClefSettings` exists only in the fork. AltoClef uses it
   for protected blocks and items, `setInteractionPaused`, avoiding block breaks
   and placements, bucket and fall handling, global heuristics, and forced tools.
-- The fork reads those settings in **58 places across 16 Baritone files**:
-  `MovementHelper`, `InventoryBehavior`, `BuilderProcess`, `CalculationContext`,
-  `MovementTraverse`, `PathExecutor`, `MineProcess`, `ToolSet`, the movements,
-  and others.
-- It also adds `GoalRandomSpotNearby`, `RandomSpotNearby` and the
-  `shouldReplaceCrops` setting.
-- AltoClef imports 28 Baritone classes, including the internals `Baritone`,
-  `MineProcess`, `MovementHelper`, `CalculationContext`, `ToolSet` and
-  `BlockStateInterface`. It therefore needs the **unoptimized**,
+- The fork reads those settings in 58 places across 16 Baritone files.
+- AltoClef also uses `RayTraceUtils.fluidHandling` and relies on the fork's
+  per-block-type limit in `MineProcess.searchWorld`, which `BlockTracker` calls.
+- AltoClef imports 28 Baritone classes, including internals (`Baritone`,
+  `MineProcess`, `MovementHelper`, `CalculationContext`, `ToolSet`,
+  `BlockStateInterface`). It therefore needs the **unoptimized**,
   non-ProGuarded jar.
 - gaucho-matrero's fork stops at `1.19.4`, and MiranCZ's stops at `1.21.4`.
-  Neither has a 26.x branch.
 
 Stubbing these hooks would compile but quietly turn off AltoClef's safety
-behavior, so I won't ship that.
+behavior, so that is not an option.
 
-**Plan (recommended):** forward-port the AltoClef patch set onto
-`cabaletta/baritone` tag `v1.19.0`, the 26.2 release. MiranCZ's `1.21.4` branch
-is the reference for how each hook survived the 1.19–1.21 changes. The result
-can live in one of these places:
+### 3.2 Decision: hooks re-applied in `hoovi1234/baritone-altoclef`
 
-- **(a) Your Baritone fork.** You fork `cabaletta/baritone` on GitHub, and I push
-  an `altoclef-26.2` branch there. AltoClef's build then pulls a pinned commit,
-  through a composite build or a jar built in CI. This is the cleanest option
-  and matches how upstream did it, but it needs you to create the fork and
-  attach it to this session.
-- **(b) Patches vendored in this repo (default if you don't choose).** Add
-  `baritone/patches/*.patch` and a Gradle task that clones `cabaletta/baritone`
-  at `v1.19.0`, applies the patches, builds `baritone-unoptimized-fabric`, and
-  `include`s it. Everything stays in one PR, but the build is slower and needs
-  network access to GitHub and Baritone's build repositories.
-- **(c) Mixins into stock Baritone**, as kiaclef does: keep `AltoClefSettings`
-  in AltoClef and inject the 58 hooks through mixins into the official
-  `v1.19.0` jar. It needs no Baritone build, but it's the most brittle option
-  and the hardest to review against the original.
+Option (a) was chosen. Branch `altoclef/26.2` is cut from `cabaletta/baritone`
+tag **`v1.19.0`** (`9fadf7c`, the 26.2 release). The changes gaucho-matrero's
+fork made on top of its merge base (`v1.8.3`, `8a0771e`) are re-applied as
+separate commits, so they can be rebased onto later upstream tags:
 
-## 4. Migration path
+| Commit (subject) | What it carries over |
+|---|---|
+| `altoclef: add AltoClefSettings singleton` | `baritone.altoclef.AltoClefSettings`, unchanged |
+| `altoclef: honour AltoClefSettings in MovementHelper walk/break/place checks` | break/place avoidance, forced walk-on and walk-through avoidance, lava swimming, `END_PORTAL_FRAME` walkable, no tool switching while paused |
+| `altoclef: honour AltoClefSettings in movement costs and execution` | `CalculationContext`, `PathNode` global heuristic, `MovementTraverse`/`Descend`/`Fall`/`Pillar`, `PathExecutor` |
+| `altoclef: honour AltoClefSettings in inventory, tool and input handling` | `InputOverrideHandler`, `InventoryBehavior` (protected items, pause), `ToolSet` (forced tools) |
+| `altoclef: per-block-type world search limits and mining pause` | `MineProcess.searchWorld`/`prune`, `WorldScanner` |
+| `altoclef: make block raytrace fluid handling configurable` | `RayTraceUtils.fluidHandling` |
+| `altoclef: default chatControl and freeLook to false` | Same defaults as the fork |
+| `altoclef: add Trail anti-stuck run-away and GoalRandomSpotNearby` | Meloweh's "trail" loop breaker in the custom-goal, explore, follow, get-to-block and mine processes |
+| `altoclef: don't place or move inventory in BuilderProcess while paused` | The builder's `AltoClefSettings` hooks |
 
-1. **Toolchain (temporary, still on 1.18.2):** Gradle 9.8.2 and Loom 1.19.7,
-   with Yarn still in place. Then run Loom's `migrateMappings` to move the
-   source from **Yarn to Mojang names on 1.18.2**. This is the step Fabric's
-   docs require before 26.1. Because it happens on the same game version, the
-   rename can be checked by compiling without any API changes mixed in. If the
-   1.18.2 Baritone jar can't be resolved here (it's hosted on
-   `gaucho-matrero.github.io`), I'll compile it from the fork's `1.18.2`
-   branch.
-2. **Baritone 26.2:** build the patched fork from §3.
-3. **Jump straight to 26.2** with the toolchain from §1, then fix compile errors
-   package by package: mixins → utilities and helpers → trackers → tasks →
-   commands → UI.
+Notes on the forward-port:
 
-   Why not step through 1.20.1 and 1.21.x? Each extra stop would need its own
-   patched Baritone build and its own validation, roughly tripling the Baritone
-   work. With Mojang names the compiler errors are concrete enough, and the
-   NeoForge primers (1.20→26.2) and MiranCZ's 1.21.1 code show the
-   intermediate API moves. If the direct jump turns out unmanageable, the
-   fallback is a compile-only stop at 1.21.11 against stock Baritone `1.21.11`.
-4. Update `fabric.mod.json` (`minecraft ~26.2`, `fabricloader >=0.20.1`,
-   `java >=25`, `fabric-api`, `baritone`), `README.md`, and the CI workflows
-   (Java 25, current action versions).
+- Upstream Baritone now caches walkability **per block state**
+  (`PrecomputedData`, added after 1.18.2). AltoClef's checks depend on the
+  position, so they run *before* that cache. In 1.18.2 every query went
+  through `MovementHelper`, so this keeps the old behavior.
+- `InventoryBehavior`: upstream added rate-limited `requestSwapWithHotBar`. The
+  fork's "only swap throwaway/pickaxe while pathing or mining" gate wraps the
+  new calls.
+- `MovementHelper.isWater` is carried over **verbatim**, including its operator
+  precedence: still lava always counts as water, and flowing lava counts only
+  when lava swimming is on. This was already the fork's behavior. It's flagged
+  in §8 as a pre-existing quirk, not fixed.
+- **Not carried over:** most of the fork's `BuilderProcess` rewrite (Meloweh's
+  beta "build schematics for AltoClef" feature: the state stack,
+  missing-material tracking, break-history limits, the `fromAltoclef`
+  overloads in `IBuilderProcess`, and `distanceTrim` turned off). This AltoClef
+  version never calls that API, and it would have to be rewritten against a
+  much newer upstream `BuilderProcess`. AltoClef's own builder uses
+  (`PlaceBlockTask`, `DestroyBlockTask`, `ClearRegionTask`) only call
+  `build`, `clearArea`, `isActive` and `onLostControl`, which exist upstream.
+  See §8.
+- Build: `./gradlew -Pavailable_loaders=fabric :fabric:build` on JDK 25 with
+  Baritone's own wrapper (Gradle 8.14.4). AltoClef uses
+  `dist/baritone-unoptimized-fabric-<version>.jar`.
+
+Status: all nine commits are ready locally and build. **Waiting for push access
+to `hoovi1234/baritone-altoclef`.**
+
+### 3.3 Proposal: how AltoClef consumes the fork (not wired in yet)
+
+| Option | Pros | Cons |
+|---|---|---|
+| **Submodule + `includeBuild`** | Pinned commit and source live in this repo | **Doesn't work as is.** An included build runs on the including build's Gradle (9.8.2). Baritone's `buildSrc` fails to compile on Gradle 9 (tested), and its Unimined plugin would share the build with Loom. It would need patches to Baritone's build scripts and more rebase friction. |
+| **Submodule + Baritone's own wrapper** (recommended) | Pinned commit in git; Baritone builds with its own Gradle 8.14.4 in a separate process; no auth and no third-party service; CI only needs `submodules: true` | Clean builds take about 2 minutes longer; contributors run `git submodule update --init`; the build needs Baritone's repositories (Fabric, Forge, Sponge, Parchment, Impact, babbaj, MultiMC, BetaCraft) |
+| **JitPack** | No local Baritone build | Third-party service on the critical path; JDK 25 support and Baritone's multi-loader build on JitPack are unverified (jitpack.io is unreachable from here); slow, flaky first builds |
+| **GitHub Packages** | Real Maven coordinates, built once by the fork's CI | GitHub's Maven registry needs a token **even to read public packages**, so every contributor and this repo's CI need a PAT with `read:packages`; the fork needs a publish workflow |
+
+**Recommendation: git submodule at `deps/baritone`, pinned to a commit on
+`altoclef/26.2`, built with Baritone's own wrapper.** A small Gradle `Exec`
+task in AltoClef runs `./gradlew -Pavailable_loaders=fabric :fabric:build`
+inside the submodule. AltoClef then compiles against the unoptimized jar and
+`include`s it, so it ships jar-in-jar exactly as today. The existing
+`-Paltoclef.development` switch keeps pointing at a local checkout for anyone
+hacking on Baritone. (`deps/` is used because `baritone/` is already
+git-ignored for that development flow.)
 
 ## 5. API areas expected to break
 
@@ -141,12 +166,31 @@ can live in one of these places:
 
 ## 7. Environment notes
 
-This session runs in the personal cloud environment `altoclef-26.2`. It allows
-the Fabric maven, meta and docs, Mojang's piston, library and resource hosts,
-minecraft.net, and the repositories Baritone's build uses (wagyourtail,
-spongepowered, minecraftforge). The Default environment's network blocked all
-of these.
+This session runs in the personal cloud environment `altoclef-26.2`, created
+during this port because the Default environment blocked all of these hosts.
+Allowed hosts:
+
+- Fabric: maven, meta, docs
+- Mojang: piston, launcher meta, libraries, resources; minecraft.net
+- Baritone's build: wagyourtail, spongepowered, minecraftforge, parchmentmc,
+  impactdevelopment, babbaj, multimc, betacraft
+- `gaucho-matrero.github.io`, for the 1.18.2 Baritone jar used during the
+  mappings step
+- JDK 25 comes from Ubuntu's `openjdk-25-jdk-headless`
 
 ## 8. Disabled or stubbed features, known bugs, manual testing
 
-None yet. These sections will be filled in as the port goes on.
+### Not carried over / changed on purpose
+- **Baritone `BuilderProcess` rewrite from gaucho-matrero's fork** (Meloweh's
+  beta schematic-building feature). See §3.2. AltoClef's own build and clear
+  tasks only use the basic builder API. Possible visible differences: the
+  builder places blocks up to 1 block above the player (the fork used 3), and
+  upstream's `distanceTrim` and placement logic apply. Test placing and
+  destroying blocks in game.
+
+### Known pre-existing quirks (kept for behavior parity)
+- Baritone `MovementHelper.isWater` treats still lava as water (the fork's
+  operator precedence). This is unchanged from 1.18.2.
+
+### Needs manual testing in game
+_To be filled in after the 26.2 build works._
