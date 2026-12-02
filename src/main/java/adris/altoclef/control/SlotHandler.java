@@ -11,7 +11,7 @@ import adris.altoclef.util.slots.CursorSlot;
 import adris.altoclef.util.slots.Slot;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.EmptyMapItem;
 import net.minecraft.world.item.EnderEyeItem;
@@ -23,8 +23,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.PotionItem;
 import net.minecraft.world.item.SpawnEggItem;
-import net.minecraft.world.item.TieredItem;
-import net.minecraft.world.item.Wearable;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -59,7 +57,7 @@ public class SlotHandler {
         _slotActionTimer.reset();
     }
 
-    public void clickSlot(Slot slot, int mouseButton, ClickType type) {
+    public void clickSlot(Slot slot, int mouseButton, ContainerInput type) {
         if (!canDoSlotAction()) return;
 
         if (slot.getWindowSlot() == -1) {
@@ -72,12 +70,12 @@ public class SlotHandler {
 
         clickWindowSlot(slot.getWindowSlot(), mouseButton, type);
     }
-    private void clickSlotForce(Slot slot, int mouseButton, ClickType type) {
+    private void clickSlotForce(Slot slot, int mouseButton, ContainerInput type) {
         forceAllowNextSlotAction();
         clickSlot(slot, mouseButton, type);
     }
 
-    private void clickWindowSlot(int windowSlot, int mouseButton, ClickType type) {
+    private void clickWindowSlot(int windowSlot, int mouseButton, ContainerInput type) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) {
             return;
@@ -86,7 +84,7 @@ public class SlotHandler {
         int syncId = player.containerMenu.containerId;
 
         try {
-            _mod.getController().handleInventoryMouseClick(syncId, windowSlot, mouseButton, type, player);
+            _mod.getController().handleContainerInput(syncId, windowSlot, mouseButton, type, player);
         } catch (Exception e) {
             Debug.logWarning("Slot Click Error (ignored)");
             e.printStackTrace();
@@ -99,7 +97,7 @@ public class SlotHandler {
         if (StorageHelper.getItemStackInSlot(PlayerSlot.getEquipSlot()).getItem() == toEquip) return true;
 
         // Always equip to the second slot. First + last is occupied by baritone.
-        _mod.getPlayer().getInventory().selected = 1;
+        _mod.getPlayer().getInventory().setSelectedSlot(1);
 
         // If our item is in our cursor, simply move it to the hotbar.
         boolean inCursor = StorageHelper.getItemStackInSlot(CursorSlot.SLOT).getItem() == toEquip;
@@ -109,7 +107,7 @@ public class SlotHandler {
             Slot slot = itemSlots.get(0);
             int hotbar = 1;
             //_mod.getPlayer().getInventory().swapSlotWithHotbar();
-            clickSlotForce(Objects.requireNonNull(slot), inCursor? 0 : hotbar, inCursor? ClickType.PICKUP : ClickType.SWAP);
+            clickSlotForce(Objects.requireNonNull(slot), inCursor? 0 : hotbar, inCursor? ContainerInput.PICKUP : ContainerInput.SWAP);
             //registerSlotAction();
             return true;
         }
@@ -118,7 +116,7 @@ public class SlotHandler {
     }
 
     public boolean forceDeequipHitTool() {
-        return forceDeequip(stack -> stack.getItem() instanceof TieredItem);
+        return forceDeequip(stack -> ItemHelper.isTieredTool(stack.getItem()));
     }
     public void forceDeequipRightClickableItem() {
         forceDeequip(stack -> {
@@ -141,7 +139,7 @@ public class SlotHandler {
                             || item instanceof FoodOnAStickItem
                             || item == Items.COMPASS
                             || item instanceof EmptyMapItem
-                            || item instanceof Wearable
+                            || ItemHelper.isWearable(item)
                             || item == Items.SHIELD
                             || item == Items.LEAD;
                 }
@@ -164,28 +162,28 @@ public class SlotHandler {
                 // Try to swap items with the first non-bad slot.
                 for (Slot slot : Slot.getCurrentScreenSlots()) {
                     if (!isBad.test(StorageHelper.getItemStackInSlot(slot))) {
-                        clickSlotForce(slot, 0, ClickType.PICKUP);
+                        clickSlotForce(slot, 0, ContainerInput.PICKUP);
                         return false;
                     }
                 }
                 if (ItemHelper.canThrowAwayStack(_mod, cursor)) {
-                    clickSlotForce(Slot.UNDEFINED, 0, ClickType.PICKUP);
+                    clickSlotForce(Slot.UNDEFINED, 0, ContainerInput.PICKUP);
                     return true;
                 }
                 // Can't throw :(
                 return false;
             } else {
                 // Put in the empty/available slot.
-                clickSlotForce(fittableSlots.get(), 0, ClickType.PICKUP);
+                clickSlotForce(fittableSlots.get(), 0, ContainerInput.PICKUP);
                 return true;
             }
         } else if (isBad.test(equip)) {
             // Pick up the item
-            clickSlotForce(PlayerSlot.getEquipSlot(), 0, ClickType.PICKUP);
+            clickSlotForce(PlayerSlot.getEquipSlot(), 0, ContainerInput.PICKUP);
             return false;
         } else if (equip.isEmpty() && !cursor.isEmpty()) {
             // cursor is good and equip is empty, so finish filling it in.
-            clickSlotForce(PlayerSlot.getEquipSlot(), 0, ClickType.PICKUP);
+            clickSlotForce(PlayerSlot.getEquipSlot(), 0, ContainerInput.PICKUP);
             return true;
         }
         // We're already de-equipped
@@ -193,7 +191,7 @@ public class SlotHandler {
     }
     public void forceEquipSlot(Slot slot) {
         Slot target = PlayerSlot.getEquipSlot();
-        clickSlotForce(slot, target.getInventorySlot(), ClickType.SWAP);
+        clickSlotForce(slot, target.getInventorySlot(), ContainerInput.SWAP);
     }
 
     public boolean forceEquipItem(Item[] matches, boolean unInterruptable) {
@@ -227,10 +225,10 @@ public class SlotHandler {
     public void refreshInventory() {
         if (Minecraft.getInstance().player == null)
             return;
-        for (int i = 0; i < Minecraft.getInstance().player.getInventory().items.size(); ++i) {
+        for (int i = 0; i < Minecraft.getInstance().player.getInventory().getNonEquipmentItems().size(); ++i) {
             Slot slot = Slot.getFromCurrentScreenInventory(i);
-            clickSlotForce(slot, 0, ClickType.PICKUP);
-            clickSlotForce(slot, 0, ClickType.PICKUP);
+            clickSlotForce(slot, 0, ContainerInput.PICKUP);
+            clickSlotForce(slot, 0, ContainerInput.PICKUP);
         }
     }
 }

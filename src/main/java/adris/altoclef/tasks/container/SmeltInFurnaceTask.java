@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.FurnaceMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -233,7 +233,7 @@ public class SmeltInFurnaceTask extends ResourceTask {
                     }
                 }
                 // Pick up
-                return new ClickSlotTask(FurnaceSlot.OUTPUT_SLOT, ClickType.PICKUP);
+                return new ClickSlotTask(FurnaceSlot.OUTPUT_SLOT, ContainerInput.PICKUP);
                 // return new MoveItemToSlotTask(new ItemTarget(output.getItem(), output.getCount()), toMoveTo.get(), mod -> FurnaceSlot.OUTPUT_SLOT);
             }
 

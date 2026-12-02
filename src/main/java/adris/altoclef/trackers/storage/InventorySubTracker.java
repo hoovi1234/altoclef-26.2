@@ -14,6 +14,7 @@ import java.util.HashMap;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
@@ -88,9 +89,13 @@ public class InventorySubTracker extends Tracker {
         if (includeCursor) {
             result.add(StorageHelper.getItemStackInCursorSlot());
         }
-        result.addAll(inv.items);
-        result.addAll(inv.armor);
-        result.addAll(inv.offhand);
+        result.addAll(inv.getNonEquipmentItems());
+        // 26.2: armor and offhand live in the player's equipment; keep the 1.18.2 order (feet, legs, chest, head, offhand).
+        result.add(player.getItemBySlot(EquipmentSlot.FEET));
+        result.add(player.getItemBySlot(EquipmentSlot.LEGS));
+        result.add(player.getItemBySlot(EquipmentSlot.CHEST));
+        result.add(player.getItemBySlot(EquipmentSlot.HEAD));
+        result.add(player.getItemBySlot(EquipmentSlot.OFFHAND));
         return result;
     }
 

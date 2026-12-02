@@ -1,5 +1,6 @@
 package adris.altoclef.chains;
 
+import net.minecraft.world.item.ItemStack;
 import adris.altoclef.AltoClef;
 import adris.altoclef.TaskCatalogue;
 import adris.altoclef.tasks.movement.MLGBucketTask;
@@ -86,7 +87,7 @@ public class MLGBucketFallChain extends SingleTaskChain implements ITaskOverride
             _lastMLG = null;
         }
         if (mod.getPlayer().hasEffect(MobEffects.LEVITATION) &&
-                !mod.getPlayer().getCooldowns().isOnCooldown(Items.CHORUS_FRUIT) &&
+                !mod.getPlayer().getCooldowns().isOnCooldown(new ItemStack(Items.CHORUS_FRUIT)) &&
                 mod.getPlayer().getActiveEffectsMap().get(MobEffects.LEVITATION).getDuration() <= 70 &&
                 mod.getItemStorage().hasItemInventoryOnly(Items.CHORUS_FRUIT) &&
                 !mod.getItemStorage().hasItemInventoryOnly(Items.WATER_BUCKET)) {
@@ -121,7 +122,7 @@ public class MLGBucketFallChain extends SingleTaskChain implements ITaskOverride
         if (!mod.getModSettings().shouldAutoMLGBucket()) {
             return false;
         }
-        if (mod.getPlayer().isSwimming() || mod.getPlayer().isInWater() || mod.getPlayer().isOnGround() || mod.getPlayer().onClimbable()) {
+        if (mod.getPlayer().isSwimming() || mod.getPlayer().isInWater() || mod.getPlayer().onGround() || mod.getPlayer().onClimbable()) {
             // We're grounded.
             return false;
         }

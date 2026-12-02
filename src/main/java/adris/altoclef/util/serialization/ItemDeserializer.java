@@ -1,5 +1,6 @@
 package adris.altoclef.util.serialization;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import adris.altoclef.Debug;
 import adris.altoclef.util.helpers.ItemHelper;
 import com.fasterxml.jackson.core.JsonParseException;
@@ -11,8 +12,7 @@ import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 
 public class ItemDeserializer extends StdDeserializer<Object> {
@@ -41,9 +41,9 @@ public class ItemDeserializer extends StdDeserializer<Object> {
                 // Translation key (the proper way)
                 String itemKey = p.getText();
                 itemKey = ItemHelper.trimItemName(itemKey);
-                ResourceLocation identifier = new ResourceLocation(itemKey);
-                if (Registry.ITEM.containsKey(identifier)) {
-                    item = Registry.ITEM.get(identifier);
+                Identifier identifier = Identifier.parse(itemKey);
+                if (BuiltInRegistries.ITEM.containsKey(identifier)) {
+                    item = BuiltInRegistries.ITEM.getValue(identifier);
                 } else {
                     Debug.logWarning("Invalid item name:" + itemKey + " at " + p.getCurrentLocation().toString());
                 }

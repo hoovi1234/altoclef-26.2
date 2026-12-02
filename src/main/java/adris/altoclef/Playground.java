@@ -1,5 +1,6 @@
 package adris.altoclef;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import adris.altoclef.butler.WhisperChecker;
 import adris.altoclef.tasks.construction.compound.ConstructIronGolemTask;
 import adris.altoclef.tasks.container.SmeltInFurnaceTask;
@@ -38,11 +39,10 @@ import java.io.*;
 import java.util.List;
 import java.util.Scanner;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -71,7 +71,7 @@ public class Playground {
         List<String> notCollected = new ArrayList<>();
 
         for (Identifier id : Registry.ITEM.getIds()) {
-            Item item = Registry.ITEM.get(id);
+            Item item = BuiltInRegistries.ITEM.getValue(id);
             String name = ItemUtil.trimItemName(item.getTranslationKey());
             allItems.add(name);
             if (!collectable.contains(name)) {
@@ -277,8 +277,8 @@ public class Playground {
                     int total = 0;
                     File f = new File(fname);
                     FileWriter fw = new FileWriter(f);
-                    for (ResourceLocation id : Registry.ITEM.keySet()) {
-                        Item item = Registry.ITEM.get(id);
+                    for (Identifier id : BuiltInRegistries.ITEM.keySet()) {
+                        Item item = BuiltInRegistries.ITEM.getValue(id);
                         if (!TaskCatalogue.isObtainable(item)) {
                             ++unobtainable;
                             fw.write(item.getDescriptionId() + "\n");

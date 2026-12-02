@@ -1,5 +1,6 @@
 package adris.altoclef.util;
 
+import net.minecraft.world.item.ItemStack;
 import adris.altoclef.Debug;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -19,7 +20,7 @@ public enum MiningRequirement implements Comparable<MiningRequirement> {
             for (MiningRequirement req : MiningRequirement.values()) {
                 if (req == MiningRequirement.HAND) continue;
                 Item pick = req.getMinimumPickaxe();
-                if (pick.isCorrectToolForDrops(block.defaultBlockState())) {
+                if (pick.isCorrectToolForDrops(new ItemStack(pick), block.defaultBlockState())) {
                     return req;
                 }
             }

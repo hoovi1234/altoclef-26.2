@@ -9,7 +9,7 @@ import adris.altoclef.tasks.slot.MoveItemToSlotFromInventoryTask;
 import adris.altoclef.tasksystem.Task;
 import adris.altoclef.util.ItemTarget;
 import adris.altoclef.util.time.TimerGame;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.item.ItemStack;
@@ -90,7 +90,7 @@ public class UpgradeInSmithingTableTask extends ResourceTask {
             for (Slot armorSlot : PlayerSlot.ARMOR_SLOTS) {
                 if (_tool.matches(StorageHelper.getItemStackInSlot(armorSlot).getItem())) {
                     setDebugState("Quickly removing equipped armor");
-                    return new ClickSlotTask(armorSlot, 0, ClickType.QUICK_MOVE);
+                    return new ClickSlotTask(armorSlot, 0, ContainerInput.QUICK_MOVE);
                 }
             }
         }
@@ -158,7 +158,7 @@ public class UpgradeInSmithingTableTask extends ResourceTask {
             ItemStack currentOutput = StorageHelper.getItemStackInSlot(outputSlot);
             // Grab from output
             if (!currentOutput.isEmpty()) {
-                return new ClickSlotTask(outputSlot, ClickType.QUICK_MOVE);
+                return new ClickSlotTask(outputSlot, ContainerInput.QUICK_MOVE);
             }
             // Put materials in slot
             if (currentMaterials.isEmpty() || !_material.matches(currentMaterials.getItem())) {

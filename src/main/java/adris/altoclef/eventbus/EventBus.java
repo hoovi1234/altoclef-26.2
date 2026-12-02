@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.function.Consumer;
-import net.minecraft.util.Tuple;
+import adris.altoclef.util.Tuple;
 
 /**
  * A static class to solve dependency issues. Lets us send and receive events globally, decoupling our codebase.

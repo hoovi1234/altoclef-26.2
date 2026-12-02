@@ -13,7 +13,7 @@ import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.util.Tuple;
+import adris.altoclef.util.Tuple;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
@@ -167,7 +167,7 @@ public class FoodChain extends SingleTaskChain {
         if (foodLevel < _config.alwaysEatWhenBelowHungerAndPerfectFit && _cachedPerfectFood.isPresent()) {
             int need = 20 - foodLevel;
             Item best = _cachedPerfectFood.get();
-            int fills = (best.getFoodProperties() != null) ? best.getFoodProperties().getNutrition() : -1;
+            int fills = (ItemHelper.getFoodProperties(best) != null) ? ItemHelper.getFoodProperties(best).nutrition() : -1;
             return fills == need;
         }
 
@@ -215,7 +215,7 @@ public class FoodChain extends SingleTaskChain {
         float saturation = player != null? player.getFoodData().getSaturationLevel() : 20;
         // Get best food item + calculate food total
         for (ItemStack stack : mod.getItemStorage().getItemStacksPlayerInventory(true)) {
-            if (stack.isEdible()) {
+            if (ItemHelper.isEdible(stack.getItem())) {
                 // Ignore protected items
                 if (!ItemHelper.canThrowAwayStack(mod, stack)) continue;
 
@@ -224,17 +224,17 @@ public class FoodChain extends SingleTaskChain {
                     continue;
                 }
 
-                FoodProperties food = stack.getItem().getFoodProperties();
+                FoodProperties food = ItemHelper.getFoodProperties(stack.getItem());
 
                 assert food != null;
-                float hungerIfEaten = Math.min(hunger + food.getNutrition(), 20);
-                float saturationIfEaten = Math.min(hungerIfEaten, saturation + food.getSaturationModifier());
+                float hungerIfEaten = Math.min(hunger + food.nutrition(), 20);
+                float saturationIfEaten = Math.min(hungerIfEaten, saturation + ItemHelper.getSaturationModifier(food));
                 float gainedSaturation = (saturationIfEaten - saturation);
                 float gainedHunger = (hungerIfEaten - hunger);
                 float hungerNotFilled = 20 - hungerIfEaten;
 
-                float saturationWasted = food.getSaturationModifier() - gainedSaturation;
-                float hungerWasted = food.getNutrition() - gainedHunger;
+                float saturationWasted = ItemHelper.getSaturationModifier(food) - gainedSaturation;
+                float hungerWasted = food.nutrition() - gainedHunger;
 
                 boolean prioritizeSaturation = health < _config.prioritizeSaturationWhenBelowHealth;
                 float saturationGoodScore = prioritizeSaturation ? gainedSaturation * _config.foodPickPrioritizeSaturationSaturationMultiplier : gainedSaturation;
@@ -252,7 +252,7 @@ public class FoodChain extends SingleTaskChain {
                     bestFood = stack.getItem();
                 }
 
-                foodTotal += Objects.requireNonNull(stack.getItem().getFoodProperties()).getNutrition() * stack.getCount();
+                foodTotal += ItemHelper.getFoodProperties(Objects.requireNonNull(stack.getItem())).nutrition() * stack.getCount();
             }
         }
 

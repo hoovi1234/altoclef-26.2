@@ -1,5 +1,6 @@
 package adris.altoclef.tasks.resources;
 
+import adris.altoclef.util.helpers.ItemHelper;
 import adris.altoclef.AltoClef;
 import adris.altoclef.TaskCatalogue;
 import adris.altoclef.tasks.CraftInInventoryTask;
@@ -21,13 +22,13 @@ import adris.altoclef.util.slots.FurnaceSlot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.Chicken;
-import net.minecraft.world.entity.animal.Cod;
-import net.minecraft.world.entity.animal.Cow;
-import net.minecraft.world.entity.animal.Pig;
-import net.minecraft.world.entity.animal.Rabbit;
-import net.minecraft.world.entity.animal.Salmon;
-import net.minecraft.world.entity.animal.Sheep;
+import net.minecraft.world.entity.animal.chicken.Chicken;
+import net.minecraft.world.entity.animal.fish.Cod;
+import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.animal.rabbit.Rabbit;
+import net.minecraft.world.entity.animal.fish.Salmon;
+import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.FurnaceMenu;
@@ -92,14 +93,14 @@ public class CollectFoodTask extends Task {
         if (count <= 0) return 0;
         for (CookableFoodTarget cookable : COOKABLE_FOODS) {
             if (food.getItem() == cookable.getRaw()) {
-                assert cookable.getCooked().getFoodProperties() != null;
-                return count * cookable.getCooked().getFoodProperties().getNutrition();
+                assert ItemHelper.getFoodProperties(cookable.getCooked()) != null;
+                return count * ItemHelper.getFoodProperties(cookable.getCooked()).nutrition();
             }
         }
         // We're just an ordinary item.
-        if (food.getItem().isEdible()) {
-            assert food.getItem().getFoodProperties() != null;
-            return count * food.getItem().getFoodProperties().getNutrition();
+        if (ItemHelper.isEdible(food.getItem())) {
+            assert ItemHelper.getFoodProperties(food.getItem()) != null;
+            return count * ItemHelper.getFoodProperties(food.getItem()).nutrition();
         }
         return 0;
     }
@@ -112,7 +113,7 @@ public class CollectFoodTask extends Task {
             potentialFood += getFoodPotential(food);
         }
         int potentialBread = (int) (mod.getItemStorage().getItemCount(Items.WHEAT) / 3) + mod.getItemStorage().getItemCount(Items.HAY_BLOCK) * 3;
-        potentialFood += Objects.requireNonNull(Items.BREAD.getFoodProperties()).getNutrition() * potentialBread;
+        potentialFood += Objects.requireNonNull(ItemHelper.getFoodProperties(Items.BREAD)).nutrition() * potentialBread;
         // Check smelting
         AbstractContainerMenu screen = mod.getPlayer().containerMenu;
         if (screen instanceof FurnaceMenu) {
@@ -412,8 +413,8 @@ public class CollectFoodTask extends Task {
         }
 
         public int getCookedUnits() {
-            assert getCooked().getFoodProperties() != null;
-            return getCooked().getFoodProperties().getNutrition();
+            assert ItemHelper.getFoodProperties(getCooked()) != null;
+            return ItemHelper.getFoodProperties(getCooked()).nutrition();
         }
 
         public boolean isFish() {

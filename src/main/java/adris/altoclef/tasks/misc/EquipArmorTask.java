@@ -6,6 +6,7 @@ import adris.altoclef.tasks.slot.MoveItemToSlotFromInventoryTask;
 import adris.altoclef.tasks.squashed.CataloguedResourceTask;
 import adris.altoclef.tasksystem.Task;
 import adris.altoclef.util.ItemTarget;
+import adris.altoclef.util.helpers.ItemHelper;
 import adris.altoclef.util.helpers.StorageHelper;
 import adris.altoclef.util.slots.PlayerSlot;
 import adris.altoclef.util.slots.Slot;
@@ -15,7 +16,6 @@ import java.util.Arrays;
 import java.util.Objects;
 import java.util.function.Predicate;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 
 public class EquipArmorTask extends Task {
@@ -47,17 +47,17 @@ public class EquipArmorTask extends Task {
 
         // Now equip
         for (ItemTarget targetArmor : _toEquip) {
-            ArmorItem item = (ArmorItem) Objects.requireNonNull(targetArmor.getMatches())[0];
-            if (item == null) {
+            Item item = Objects.requireNonNull(targetArmor.getMatches())[0];
+            if (item == null || !ItemHelper.isArmor(item)) {
                 Debug.logWarning("Item " + targetArmor + " is not armor! Will not equip.");
             } else {
                 if (!StorageHelper.isArmorEquipped(mod, item)) {
                     if (!(mod.getPlayer().containerMenu instanceof InventoryMenu)) {
                         StorageHelper.closeScreen();
                     }
-                    Slot toMove = PlayerSlot.getEquipSlot(item.getSlot());
+                    Slot toMove = PlayerSlot.getEquipSlot(ItemHelper.getArmorSlot(item));
                     if (toMove == null) {
-                        Debug.logWarning("Invalid armor equip slot for item " + item.getDescriptionId() + ": " + item.getSlot());
+                        Debug.logWarning("Invalid armor equip slot for item " + item.getDescriptionId() + ": " + ItemHelper.getArmorSlot(item));
                     }
                     return new MoveItemToSlotFromInventoryTask(targetArmor, toMove);
                 }

@@ -1,5 +1,6 @@
 package adris.altoclef.tasks.resources;
 
+import adris.altoclef.util.helpers.ItemHelper;
 import adris.altoclef.AltoClef;
 import adris.altoclef.Debug;
 import adris.altoclef.tasks.AbstractDoToClosestObjectTask;
@@ -20,7 +21,6 @@ import java.util.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.DiggerItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -131,13 +131,12 @@ public class MineAndCollectTask extends ResourceTask {
             if (cursorStack != null && !cursorStack.isEmpty()) {
                 // We have something in our cursor stack
                 Item item = cursorStack.getItem();
-                if (item.isCorrectToolForDrops(mod.getWorld().getBlockState(_subtask.miningPos()))) {
+                if (cursorStack.isCorrectToolForDrops(mod.getWorld().getBlockState(_subtask.miningPos()))) {
                     // Our cursor stack would help us mine our current block
                     Item currentlyEquipped = StorageHelper.getItemStackInSlot(PlayerSlot.getEquipSlot()).getItem();
-                    if (item instanceof DiggerItem) {
-                        if (currentlyEquipped instanceof DiggerItem currentPick) {
-                            DiggerItem swapPick = (DiggerItem) item;
-                            if (swapPick.getTier().getLevel() > currentPick.getTier().getLevel()) {
+                    if (ItemHelper.isDiggerTool(item)) {
+                        if (ItemHelper.isDiggerTool(currentlyEquipped)) {
+                            if (ItemHelper.getToolLevel(item) > ItemHelper.getToolLevel(currentlyEquipped)) {
                                 // We can equip a better pickaxe.
                                 mod.getSlotHandler().forceEquipSlot(CursorSlot.SLOT);
                             }

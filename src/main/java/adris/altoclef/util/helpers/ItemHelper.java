@@ -3,7 +3,15 @@ package adris.altoclef.util.helpers;
 import adris.altoclef.AltoClef;
 import adris.altoclef.util.WoodType;
 import java.util.*;
-import net.minecraft.core.Registry;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
@@ -14,8 +22,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
-import net.minecraft.world.level.material.MaterialColor;
+import net.minecraft.world.level.material.MapColor;
 
 /**
  * Helper functions and definitions for useful groupings of items
@@ -72,12 +79,12 @@ public class ItemHelper {
             Items.STRIPPED_ACACIA_WOOD, Items.STRIPPED_BIRCH_WOOD, Items.STRIPPED_DARK_OAK_WOOD, Items.STRIPPED_OAK_WOOD, Items.STRIPPED_JUNGLE_WOOD, Items.STRIPPED_SPRUCE_WOOD,
             Items.CRIMSON_STEM, Items.WARPED_STEM, Items.CRIMSON_HYPHAE, Items.WARPED_HYPHAE, Items.STRIPPED_CRIMSON_STEM, Items.STRIPPED_WARPED_STEM, Items.STRIPPED_CRIMSON_HYPHAE, Items.STRIPPED_WARPED_HYPHAE};
 
-    public static final Item[] DYE = new Item[]{Items.WHITE_DYE, Items.BLACK_DYE, Items.BLUE_DYE, Items.BROWN_DYE, Items.CYAN_DYE, Items.GRAY_DYE, Items.GREEN_DYE, Items.LIGHT_BLUE_DYE, Items.LIGHT_GRAY_DYE, Items.LIME_DYE, Items.MAGENTA_DYE, Items.ORANGE_DYE, Items.PINK_DYE, Items.PURPLE_DYE, Items.RED_DYE, Items.YELLOW_DYE};
-    public static final Item[] WOOL = new Item[]{Items.WHITE_WOOL, Items.BLACK_WOOL, Items.BLUE_WOOL, Items.BROWN_WOOL, Items.CYAN_WOOL, Items.GRAY_WOOL, Items.GREEN_WOOL, Items.LIGHT_BLUE_WOOL, Items.LIGHT_GRAY_WOOL, Items.LIME_WOOL, Items.MAGENTA_WOOL, Items.ORANGE_WOOL, Items.PINK_WOOL, Items.PURPLE_WOOL, Items.RED_WOOL, Items.YELLOW_WOOL};
-    public static final Item[] BED = new Item[]{Items.WHITE_BED, Items.BLACK_BED, Items.BLUE_BED, Items.BROWN_BED, Items.CYAN_BED, Items.GRAY_BED, Items.GREEN_BED, Items.LIGHT_BLUE_BED, Items.LIGHT_GRAY_BED, Items.LIME_BED, Items.MAGENTA_BED, Items.ORANGE_BED, Items.PINK_BED, Items.PURPLE_BED, Items.RED_BED, Items.YELLOW_BED};
-    public static final Item[] CARPET = new Item[]{Items.WHITE_CARPET, Items.BLACK_CARPET, Items.BLUE_CARPET, Items.BROWN_CARPET, Items.CYAN_CARPET, Items.GRAY_CARPET, Items.GREEN_CARPET, Items.LIGHT_BLUE_CARPET, Items.LIGHT_GRAY_CARPET, Items.LIME_CARPET, Items.MAGENTA_CARPET, Items.ORANGE_CARPET, Items.PINK_CARPET, Items.PURPLE_CARPET, Items.RED_CARPET, Items.YELLOW_CARPET};
+    public static final Item[] DYE = new Item[]{Items.DYE.white(), Items.DYE.black(), Items.DYE.blue(), Items.DYE.brown(), Items.DYE.cyan(), Items.DYE.gray(), Items.DYE.green(), Items.DYE.lightBlue(), Items.DYE.lightGray(), Items.DYE.lime(), Items.DYE.magenta(), Items.DYE.orange(), Items.DYE.pink(), Items.DYE.purple(), Items.DYE.red(), Items.DYE.yellow()};
+    public static final Item[] WOOL = new Item[]{Items.WOOL.white(), Items.WOOL.black(), Items.WOOL.blue(), Items.WOOL.brown(), Items.WOOL.cyan(), Items.WOOL.gray(), Items.WOOL.green(), Items.WOOL.lightBlue(), Items.WOOL.lightGray(), Items.WOOL.lime(), Items.WOOL.magenta(), Items.WOOL.orange(), Items.WOOL.pink(), Items.WOOL.purple(), Items.WOOL.red(), Items.WOOL.yellow()};
+    public static final Item[] BED = new Item[]{Items.BED.white(), Items.BED.black(), Items.BED.blue(), Items.BED.brown(), Items.BED.cyan(), Items.BED.gray(), Items.BED.green(), Items.BED.lightBlue(), Items.BED.lightGray(), Items.BED.lime(), Items.BED.magenta(), Items.BED.orange(), Items.BED.pink(), Items.BED.purple(), Items.BED.red(), Items.BED.yellow()};
+    public static final Item[] CARPET = new Item[]{Items.CARPET.white(), Items.CARPET.black(), Items.CARPET.blue(), Items.CARPET.brown(), Items.CARPET.cyan(), Items.CARPET.gray(), Items.CARPET.green(), Items.CARPET.lightBlue(), Items.CARPET.lightGray(), Items.CARPET.lime(), Items.CARPET.magenta(), Items.CARPET.orange(), Items.CARPET.pink(), Items.CARPET.purple(), Items.CARPET.red(), Items.CARPET.yellow()};
 
-    public static final Item[] SHULKER_BOXES = new Item[]{Items.WHITE_SHULKER_BOX, Items.BLACK_SHULKER_BOX, Items.BLUE_SHULKER_BOX, Items.BROWN_SHULKER_BOX, Items.CYAN_SHULKER_BOX, Items.GRAY_SHULKER_BOX, Items.GREEN_SHULKER_BOX, Items.LIGHT_BLUE_SHULKER_BOX, Items.LIGHT_GRAY_SHULKER_BOX, Items.LIME_SHULKER_BOX, Items.MAGENTA_SHULKER_BOX, Items.ORANGE_SHULKER_BOX, Items.PINK_SHULKER_BOX, Items.PURPLE_SHULKER_BOX, Items.RED_SHULKER_BOX, Items.YELLOW_SHULKER_BOX};
+    public static final Item[] SHULKER_BOXES = new Item[]{Items.DYED_SHULKER_BOX.white(), Items.DYED_SHULKER_BOX.black(), Items.DYED_SHULKER_BOX.blue(), Items.DYED_SHULKER_BOX.brown(), Items.DYED_SHULKER_BOX.cyan(), Items.DYED_SHULKER_BOX.gray(), Items.DYED_SHULKER_BOX.green(), Items.DYED_SHULKER_BOX.lightBlue(), Items.DYED_SHULKER_BOX.lightGray(), Items.DYED_SHULKER_BOX.lime(), Items.DYED_SHULKER_BOX.magenta(), Items.DYED_SHULKER_BOX.orange(), Items.DYED_SHULKER_BOX.pink(), Items.DYED_SHULKER_BOX.purple(), Items.DYED_SHULKER_BOX.red(), Items.DYED_SHULKER_BOX.yellow()};
 
     public static final Item[] FLOWER = new Item[]{Items.ALLIUM, Items.AZURE_BLUET, Items.BLUE_ORCHID, Items.CORNFLOWER, Items.DANDELION, Items.LILAC, Items.LILY_OF_THE_VALLEY, Items.ORANGE_TULIP, Items.OXEYE_DAISY, Items.PINK_TULIP, Items.POPPY, Items.PEONY, Items.RED_TULIP, Items.ROSE_BUSH, Items.SUNFLOWER, Items.WHITE_TULIP};
 
@@ -145,29 +152,29 @@ public class ItemHelper {
         }
     };
     // This is kinda jank ngl
-    private static final Map<MaterialColor, ColorfulItems> _colorMap = new HashMap<MaterialColor, ColorfulItems>() {
+    private static final Map<MapColor, ColorfulItems> _colorMap = new HashMap<MapColor, ColorfulItems>() {
         {
-            p(DyeColor.RED, "red", Items.RED_DYE, Items.RED_WOOL, Items.RED_BED, Items.RED_CARPET, Items.RED_STAINED_GLASS, Items.RED_STAINED_GLASS_PANE, Items.RED_TERRACOTTA, Items.RED_GLAZED_TERRACOTTA, Items.RED_CONCRETE, Items.RED_CONCRETE_POWDER, Items.RED_BANNER, Items.RED_SHULKER_BOX, Blocks.RED_WALL_BANNER);
-            p(DyeColor.WHITE, "white", Items.WHITE_DYE, Items.WHITE_WOOL, Items.WHITE_BED, Items.WHITE_CARPET, Items.WHITE_STAINED_GLASS, Items.WHITE_STAINED_GLASS_PANE, Items.WHITE_TERRACOTTA, Items.WHITE_GLAZED_TERRACOTTA, Items.WHITE_CONCRETE, Items.WHITE_CONCRETE_POWDER, Items.WHITE_BANNER, Items.WHITE_SHULKER_BOX, Blocks.WHITE_WALL_BANNER);
-            p(DyeColor.BLACK, "black", Items.BLACK_DYE, Items.BLACK_WOOL, Items.BLACK_BED, Items.BLACK_CARPET, Items.BLACK_STAINED_GLASS, Items.BLACK_STAINED_GLASS_PANE, Items.BLACK_TERRACOTTA, Items.BLACK_GLAZED_TERRACOTTA, Items.BLACK_CONCRETE, Items.BLACK_CONCRETE_POWDER, Items.BLACK_BANNER, Items.BLACK_SHULKER_BOX, Blocks.BLACK_WALL_BANNER);
-            p(DyeColor.BLUE, "blue", Items.BLUE_DYE, Items.BLUE_WOOL, Items.BLUE_BED, Items.BLUE_CARPET, Items.BLUE_STAINED_GLASS, Items.BLUE_STAINED_GLASS_PANE, Items.BLUE_TERRACOTTA, Items.BLUE_GLAZED_TERRACOTTA, Items.BLUE_CONCRETE, Items.BLUE_CONCRETE_POWDER, Items.BLUE_BANNER, Items.BLUE_SHULKER_BOX, Blocks.BLUE_WALL_BANNER);
-            p(DyeColor.BROWN, "brown", Items.BROWN_DYE, Items.BROWN_WOOL, Items.BROWN_BED, Items.BROWN_CARPET, Items.BROWN_STAINED_GLASS, Items.BROWN_STAINED_GLASS_PANE, Items.BROWN_TERRACOTTA, Items.BROWN_GLAZED_TERRACOTTA, Items.BROWN_CONCRETE, Items.BROWN_CONCRETE_POWDER, Items.BROWN_BANNER, Items.BROWN_SHULKER_BOX, Blocks.BROWN_WALL_BANNER);
-            p(DyeColor.CYAN, "cyan", Items.CYAN_DYE, Items.CYAN_WOOL, Items.CYAN_BED, Items.CYAN_CARPET, Items.CYAN_STAINED_GLASS, Items.CYAN_STAINED_GLASS_PANE, Items.CYAN_TERRACOTTA, Items.CYAN_GLAZED_TERRACOTTA, Items.CYAN_CONCRETE, Items.CYAN_CONCRETE_POWDER, Items.CYAN_BANNER, Items.CYAN_SHULKER_BOX, Blocks.CYAN_WALL_BANNER);
-            p(DyeColor.GRAY, "gray", Items.GRAY_DYE, Items.GRAY_WOOL, Items.GRAY_BED, Items.GRAY_CARPET, Items.GRAY_STAINED_GLASS, Items.GRAY_STAINED_GLASS_PANE, Items.GRAY_TERRACOTTA, Items.GRAY_GLAZED_TERRACOTTA, Items.GRAY_CONCRETE, Items.GRAY_CONCRETE_POWDER, Items.GRAY_BANNER, Items.GRAY_SHULKER_BOX, Blocks.GRAY_WALL_BANNER);
-            p(DyeColor.GREEN, "green", Items.GREEN_DYE, Items.GREEN_WOOL, Items.GREEN_BED, Items.GREEN_CARPET, Items.GREEN_STAINED_GLASS, Items.GREEN_STAINED_GLASS_PANE, Items.GREEN_TERRACOTTA, Items.GREEN_GLAZED_TERRACOTTA, Items.GREEN_CONCRETE, Items.GREEN_CONCRETE_POWDER, Items.GREEN_BANNER, Items.GREEN_SHULKER_BOX, Blocks.GREEN_WALL_BANNER);
-            p(DyeColor.LIGHT_BLUE, "light_blue", Items.LIGHT_BLUE_DYE, Items.LIGHT_BLUE_WOOL, Items.LIGHT_BLUE_BED, Items.LIGHT_BLUE_CARPET, Items.LIGHT_BLUE_STAINED_GLASS, Items.LIGHT_BLUE_STAINED_GLASS_PANE, Items.LIGHT_BLUE_TERRACOTTA, Items.LIGHT_BLUE_GLAZED_TERRACOTTA, Items.LIGHT_BLUE_CONCRETE, Items.LIGHT_BLUE_CONCRETE_POWDER, Items.LIGHT_BLUE_BANNER, Items.LIGHT_BLUE_SHULKER_BOX, Blocks.LIGHT_BLUE_WALL_BANNER);
-            p(DyeColor.LIGHT_GRAY, "light_gray", Items.LIGHT_GRAY_DYE, Items.LIGHT_GRAY_WOOL, Items.LIGHT_GRAY_BED, Items.LIGHT_GRAY_CARPET, Items.LIGHT_GRAY_STAINED_GLASS, Items.LIGHT_GRAY_STAINED_GLASS_PANE, Items.LIGHT_GRAY_TERRACOTTA, Items.LIGHT_GRAY_GLAZED_TERRACOTTA, Items.LIGHT_GRAY_CONCRETE, Items.LIGHT_GRAY_CONCRETE_POWDER, Items.LIGHT_GRAY_BANNER, Items.LIGHT_GRAY_SHULKER_BOX, Blocks.LIGHT_GRAY_WALL_BANNER);
-            p(DyeColor.LIME, "lime", Items.LIME_DYE, Items.LIME_WOOL, Items.LIME_BED, Items.LIME_CARPET, Items.LIME_STAINED_GLASS, Items.LIME_STAINED_GLASS_PANE, Items.LIME_TERRACOTTA, Items.LIME_GLAZED_TERRACOTTA, Items.LIME_CONCRETE, Items.LIME_CONCRETE_POWDER, Items.LIME_BANNER, Items.LIME_SHULKER_BOX, Blocks.LIME_WALL_BANNER);
-            p(DyeColor.MAGENTA, "magenta", Items.MAGENTA_DYE, Items.MAGENTA_WOOL, Items.MAGENTA_BED, Items.MAGENTA_CARPET, Items.MAGENTA_STAINED_GLASS, Items.MAGENTA_STAINED_GLASS_PANE, Items.MAGENTA_TERRACOTTA, Items.MAGENTA_GLAZED_TERRACOTTA, Items.MAGENTA_CONCRETE, Items.MAGENTA_CONCRETE_POWDER, Items.MAGENTA_BANNER, Items.MAGENTA_SHULKER_BOX, Blocks.MAGENTA_WALL_BANNER);
-            p(DyeColor.ORANGE, "orange", Items.ORANGE_DYE, Items.ORANGE_WOOL, Items.ORANGE_BED, Items.ORANGE_CARPET, Items.ORANGE_STAINED_GLASS, Items.ORANGE_STAINED_GLASS_PANE, Items.ORANGE_TERRACOTTA, Items.ORANGE_GLAZED_TERRACOTTA, Items.ORANGE_CONCRETE, Items.ORANGE_CONCRETE_POWDER, Items.ORANGE_BANNER, Items.ORANGE_SHULKER_BOX, Blocks.ORANGE_WALL_BANNER);
-            p(DyeColor.PINK, "pink", Items.PINK_DYE, Items.PINK_WOOL, Items.PINK_BED, Items.PINK_CARPET, Items.PINK_STAINED_GLASS, Items.PINK_STAINED_GLASS_PANE, Items.PINK_TERRACOTTA, Items.PINK_GLAZED_TERRACOTTA, Items.PINK_CONCRETE, Items.PINK_CONCRETE_POWDER, Items.PINK_BANNER, Items.PINK_SHULKER_BOX, Blocks.PINK_WALL_BANNER);
-            p(DyeColor.PURPLE, "purple", Items.PURPLE_DYE, Items.PURPLE_WOOL, Items.PURPLE_BED, Items.PURPLE_CARPET, Items.PURPLE_STAINED_GLASS, Items.PURPLE_STAINED_GLASS_PANE, Items.PURPLE_TERRACOTTA, Items.PURPLE_GLAZED_TERRACOTTA, Items.PURPLE_CONCRETE, Items.PURPLE_CONCRETE_POWDER, Items.PURPLE_BANNER, Items.PURPLE_SHULKER_BOX, Blocks.PURPLE_WALL_BANNER);
-            p(DyeColor.RED, "red", Items.RED_DYE, Items.RED_WOOL, Items.RED_BED, Items.RED_CARPET, Items.RED_STAINED_GLASS, Items.RED_STAINED_GLASS_PANE, Items.RED_TERRACOTTA, Items.RED_GLAZED_TERRACOTTA, Items.RED_CONCRETE, Items.RED_CONCRETE_POWDER, Items.RED_BANNER, Items.RED_SHULKER_BOX, Blocks.RED_WALL_BANNER);
-            p(DyeColor.YELLOW, "yellow", Items.YELLOW_DYE, Items.YELLOW_WOOL, Items.YELLOW_BED, Items.YELLOW_CARPET, Items.YELLOW_STAINED_GLASS, Items.YELLOW_STAINED_GLASS_PANE, Items.YELLOW_TERRACOTTA, Items.YELLOW_GLAZED_TERRACOTTA, Items.YELLOW_CONCRETE, Items.YELLOW_CONCRETE_POWDER, Items.YELLOW_BANNER, Items.YELLOW_SHULKER_BOX, Blocks.YELLOW_WALL_BANNER);
+            p(DyeColor.RED, "red", Items.DYE.red(), Items.WOOL.red(), Items.BED.red(), Items.CARPET.red(), Items.STAINED_GLASS.red(), Items.STAINED_GLASS_PANE.red(), Items.DYED_TERRACOTTA.red(), Items.GLAZED_TERRACOTTA.red(), Items.CONCRETE.red(), Items.CONCRETE_POWDER.red(), Items.BANNER.red(), Items.DYED_SHULKER_BOX.red(), Blocks.WALL_BANNER.red());
+            p(DyeColor.WHITE, "white", Items.DYE.white(), Items.WOOL.white(), Items.BED.white(), Items.CARPET.white(), Items.STAINED_GLASS.white(), Items.STAINED_GLASS_PANE.white(), Items.DYED_TERRACOTTA.white(), Items.GLAZED_TERRACOTTA.white(), Items.CONCRETE.white(), Items.CONCRETE_POWDER.white(), Items.BANNER.white(), Items.DYED_SHULKER_BOX.white(), Blocks.WALL_BANNER.white());
+            p(DyeColor.BLACK, "black", Items.DYE.black(), Items.WOOL.black(), Items.BED.black(), Items.CARPET.black(), Items.STAINED_GLASS.black(), Items.STAINED_GLASS_PANE.black(), Items.DYED_TERRACOTTA.black(), Items.GLAZED_TERRACOTTA.black(), Items.CONCRETE.black(), Items.CONCRETE_POWDER.black(), Items.BANNER.black(), Items.DYED_SHULKER_BOX.black(), Blocks.WALL_BANNER.black());
+            p(DyeColor.BLUE, "blue", Items.DYE.blue(), Items.WOOL.blue(), Items.BED.blue(), Items.CARPET.blue(), Items.STAINED_GLASS.blue(), Items.STAINED_GLASS_PANE.blue(), Items.DYED_TERRACOTTA.blue(), Items.GLAZED_TERRACOTTA.blue(), Items.CONCRETE.blue(), Items.CONCRETE_POWDER.blue(), Items.BANNER.blue(), Items.DYED_SHULKER_BOX.blue(), Blocks.WALL_BANNER.blue());
+            p(DyeColor.BROWN, "brown", Items.DYE.brown(), Items.WOOL.brown(), Items.BED.brown(), Items.CARPET.brown(), Items.STAINED_GLASS.brown(), Items.STAINED_GLASS_PANE.brown(), Items.DYED_TERRACOTTA.brown(), Items.GLAZED_TERRACOTTA.brown(), Items.CONCRETE.brown(), Items.CONCRETE_POWDER.brown(), Items.BANNER.brown(), Items.DYED_SHULKER_BOX.brown(), Blocks.WALL_BANNER.brown());
+            p(DyeColor.CYAN, "cyan", Items.DYE.cyan(), Items.WOOL.cyan(), Items.BED.cyan(), Items.CARPET.cyan(), Items.STAINED_GLASS.cyan(), Items.STAINED_GLASS_PANE.cyan(), Items.DYED_TERRACOTTA.cyan(), Items.GLAZED_TERRACOTTA.cyan(), Items.CONCRETE.cyan(), Items.CONCRETE_POWDER.cyan(), Items.BANNER.cyan(), Items.DYED_SHULKER_BOX.cyan(), Blocks.WALL_BANNER.cyan());
+            p(DyeColor.GRAY, "gray", Items.DYE.gray(), Items.WOOL.gray(), Items.BED.gray(), Items.CARPET.gray(), Items.STAINED_GLASS.gray(), Items.STAINED_GLASS_PANE.gray(), Items.DYED_TERRACOTTA.gray(), Items.GLAZED_TERRACOTTA.gray(), Items.CONCRETE.gray(), Items.CONCRETE_POWDER.gray(), Items.BANNER.gray(), Items.DYED_SHULKER_BOX.gray(), Blocks.WALL_BANNER.gray());
+            p(DyeColor.GREEN, "green", Items.DYE.green(), Items.WOOL.green(), Items.BED.green(), Items.CARPET.green(), Items.STAINED_GLASS.green(), Items.STAINED_GLASS_PANE.green(), Items.DYED_TERRACOTTA.green(), Items.GLAZED_TERRACOTTA.green(), Items.CONCRETE.green(), Items.CONCRETE_POWDER.green(), Items.BANNER.green(), Items.DYED_SHULKER_BOX.green(), Blocks.WALL_BANNER.green());
+            p(DyeColor.LIGHT_BLUE, "light_blue", Items.DYE.lightBlue(), Items.WOOL.lightBlue(), Items.BED.lightBlue(), Items.CARPET.lightBlue(), Items.STAINED_GLASS.lightBlue(), Items.STAINED_GLASS_PANE.lightBlue(), Items.DYED_TERRACOTTA.lightBlue(), Items.GLAZED_TERRACOTTA.lightBlue(), Items.CONCRETE.lightBlue(), Items.CONCRETE_POWDER.lightBlue(), Items.BANNER.lightBlue(), Items.DYED_SHULKER_BOX.lightBlue(), Blocks.WALL_BANNER.lightBlue());
+            p(DyeColor.LIGHT_GRAY, "light_gray", Items.DYE.lightGray(), Items.WOOL.lightGray(), Items.BED.lightGray(), Items.CARPET.lightGray(), Items.STAINED_GLASS.lightGray(), Items.STAINED_GLASS_PANE.lightGray(), Items.DYED_TERRACOTTA.lightGray(), Items.GLAZED_TERRACOTTA.lightGray(), Items.CONCRETE.lightGray(), Items.CONCRETE_POWDER.lightGray(), Items.BANNER.lightGray(), Items.DYED_SHULKER_BOX.lightGray(), Blocks.WALL_BANNER.lightGray());
+            p(DyeColor.LIME, "lime", Items.DYE.lime(), Items.WOOL.lime(), Items.BED.lime(), Items.CARPET.lime(), Items.STAINED_GLASS.lime(), Items.STAINED_GLASS_PANE.lime(), Items.DYED_TERRACOTTA.lime(), Items.GLAZED_TERRACOTTA.lime(), Items.CONCRETE.lime(), Items.CONCRETE_POWDER.lime(), Items.BANNER.lime(), Items.DYED_SHULKER_BOX.lime(), Blocks.WALL_BANNER.lime());
+            p(DyeColor.MAGENTA, "magenta", Items.DYE.magenta(), Items.WOOL.magenta(), Items.BED.magenta(), Items.CARPET.magenta(), Items.STAINED_GLASS.magenta(), Items.STAINED_GLASS_PANE.magenta(), Items.DYED_TERRACOTTA.magenta(), Items.GLAZED_TERRACOTTA.magenta(), Items.CONCRETE.magenta(), Items.CONCRETE_POWDER.magenta(), Items.BANNER.magenta(), Items.DYED_SHULKER_BOX.magenta(), Blocks.WALL_BANNER.magenta());
+            p(DyeColor.ORANGE, "orange", Items.DYE.orange(), Items.WOOL.orange(), Items.BED.orange(), Items.CARPET.orange(), Items.STAINED_GLASS.orange(), Items.STAINED_GLASS_PANE.orange(), Items.DYED_TERRACOTTA.orange(), Items.GLAZED_TERRACOTTA.orange(), Items.CONCRETE.orange(), Items.CONCRETE_POWDER.orange(), Items.BANNER.orange(), Items.DYED_SHULKER_BOX.orange(), Blocks.WALL_BANNER.orange());
+            p(DyeColor.PINK, "pink", Items.DYE.pink(), Items.WOOL.pink(), Items.BED.pink(), Items.CARPET.pink(), Items.STAINED_GLASS.pink(), Items.STAINED_GLASS_PANE.pink(), Items.DYED_TERRACOTTA.pink(), Items.GLAZED_TERRACOTTA.pink(), Items.CONCRETE.pink(), Items.CONCRETE_POWDER.pink(), Items.BANNER.pink(), Items.DYED_SHULKER_BOX.pink(), Blocks.WALL_BANNER.pink());
+            p(DyeColor.PURPLE, "purple", Items.DYE.purple(), Items.WOOL.purple(), Items.BED.purple(), Items.CARPET.purple(), Items.STAINED_GLASS.purple(), Items.STAINED_GLASS_PANE.purple(), Items.DYED_TERRACOTTA.purple(), Items.GLAZED_TERRACOTTA.purple(), Items.CONCRETE.purple(), Items.CONCRETE_POWDER.purple(), Items.BANNER.purple(), Items.DYED_SHULKER_BOX.purple(), Blocks.WALL_BANNER.purple());
+            p(DyeColor.RED, "red", Items.DYE.red(), Items.WOOL.red(), Items.BED.red(), Items.CARPET.red(), Items.STAINED_GLASS.red(), Items.STAINED_GLASS_PANE.red(), Items.DYED_TERRACOTTA.red(), Items.GLAZED_TERRACOTTA.red(), Items.CONCRETE.red(), Items.CONCRETE_POWDER.red(), Items.BANNER.red(), Items.DYED_SHULKER_BOX.red(), Blocks.WALL_BANNER.red());
+            p(DyeColor.YELLOW, "yellow", Items.DYE.yellow(), Items.WOOL.yellow(), Items.BED.yellow(), Items.CARPET.yellow(), Items.STAINED_GLASS.yellow(), Items.STAINED_GLASS_PANE.yellow(), Items.DYED_TERRACOTTA.yellow(), Items.GLAZED_TERRACOTTA.yellow(), Items.CONCRETE.yellow(), Items.CONCRETE_POWDER.yellow(), Items.BANNER.yellow(), Items.DYED_SHULKER_BOX.yellow(), Blocks.WALL_BANNER.yellow());
         }
 
         void p(DyeColor color, String colorName, Item dye, Item wool, Item bed, Item carpet, Item stainedGlass, Item stainedGlassPane, Item terracotta, Item glazedTerracotta, Item concrete, Item concretePowder, Item banner, Item shulker, Block wallBanner) {
-            put(color.getMaterialColor(), new ColorfulItems(color, colorName, dye, wool, bed, carpet, stainedGlass, stainedGlassPane, terracotta, glazedTerracotta, concrete, concretePowder, banner, shulker, wallBanner));
+            put(color.getMapColor(), new ColorfulItems(color, colorName, dye, wool, bed, carpet, stainedGlass, stainedGlassPane, terracotta, glazedTerracotta, concrete, concretePowder, banner, shulker, wallBanner));
         }
     };
     private static final Map<WoodType, WoodItems> _woodMap = new HashMap<WoodType, WoodItems>() {
@@ -238,12 +245,12 @@ public class ItemHelper {
         return _planksToLogs.getOrDefault(plankItem, null);
     }
 
-    public static ColorfulItems getColorfulItems(MaterialColor color) {
+    public static ColorfulItems getColorfulItems(MapColor color) {
         return _colorMap.get(color);
     }
 
     public static ColorfulItems getColorfulItems(DyeColor color) {
-        return getColorfulItems(color.getMaterialColor());
+        return getColorfulItems(color.getMapColor());
     }
 
     public static Collection<ColorfulItems> getColorfulItems() {
@@ -281,7 +288,7 @@ public class ItemHelper {
                 // BlockTags.LEAVES); should also work... but is slower
                 b instanceof LeavesBlock
                         || b == Blocks.COBWEB
-                        || b == Blocks.GRASS
+                        || b == Blocks.SHORT_GRASS
                         || b == Blocks.TALL_GRASS
                         || b == Blocks.LILY_PAD
                         || b == Blocks.FERN
@@ -293,7 +300,7 @@ public class ItemHelper {
     }
 
     public static boolean isOfBlockType(Block b, TagKey<Block> tag) {
-        return Registry.BLOCK.getResourceKey(b).map(e -> Registry.BLOCK.getHolderOrThrow(e).tags().anyMatch(t -> t == tag)).orElse(false);
+        return b.builtInRegistryHolder().is(tag);
     }
 
     public static class ColorfulItems {
@@ -379,7 +386,7 @@ public class ItemHelper {
     }
 
     private static boolean isStackProtected(AltoClef mod, ItemStack stack) {
-        if (stack.hasCustomHoverName() && mod.getModSettings().getDontThrowAwayCustomNameItems())
+        if (stack.has(DataComponents.CUSTOM_NAME) && mod.getModSettings().getDontThrowAwayCustomNameItems())
             return true;
         return mod.getBehaviour().isProtected(stack.getItem()) || mod.getModSettings().isImportant(stack.getItem());
     }
@@ -400,18 +407,17 @@ public class ItemHelper {
         return to.getItem().equals(from.getItem()) && (from.getCount() + to.getCount() < to.getMaxStackSize());
     }
 
-    private static Map<Item, Integer> _fuelTimeMap = null;
-    private static Map<Item, Integer> getFuelTimeMap() {
-        if (_fuelTimeMap == null) {
-            _fuelTimeMap = AbstractFurnaceBlockEntity.getFuel();
-        }
-        return _fuelTimeMap;
+    // 26.2: fuel burn times are data-driven and synced by the server, so read them from the current level.
+    private static int getFuelTime(Item item) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) return 0;
+        return level.fuelValues().burnDuration(new ItemStack(item));
     }
     public static double getFuelAmount(Item... items) {
         double total = 0;
         for (Item item : items) {
-            if (getFuelTimeMap().containsKey(item)) {
-                int timeTicks = getFuelTimeMap().get(item);
+            int timeTicks = getFuelTime(item);
+            if (timeTicks > 0) {
                 // 300 ticks of wood -> 1.5 operations
                 // 200 ticks -> 1 operation
                 total += (double) timeTicks / 200.0;
@@ -424,7 +430,104 @@ public class ItemHelper {
     }
 
     public static boolean isFuel(Item item) {
-        return getFuelTimeMap().containsKey(item);
+        return getFuelTime(item) > 0;
     }
 
+    // ---------------------------------------------------------------------------------------------
+    // 26.2: TieredItem, DiggerItem, ArmorItem, Wearable and Item#getFoodProperties no longer exist.
+    // Tools, armor and food are described by data components, and an item no longer knows its tool
+    // material. These helpers reproduce the 1.18.2 checks AltoClef relied on.
+    // ---------------------------------------------------------------------------------------------
+
+    private static final Map<Item, ToolMaterial> TIERED_TOOLS = new HashMap<>();
+    private static final Map<Item, String> TOOL_KINDS = new HashMap<>();
+
+    private static void registerTools(ToolMaterial material, Item sword, Item shovel, Item pickaxe, Item axe, Item hoe) {
+        String[] kinds = new String[]{"sword", "shovel", "pickaxe", "axe", "hoe"};
+        Item[] tools = new Item[]{sword, shovel, pickaxe, axe, hoe};
+        for (int i = 0; i < tools.length; ++i) {
+            TIERED_TOOLS.put(tools[i], material);
+            TOOL_KINDS.put(tools[i], kinds[i]);
+        }
+    }
+
+    static {
+        registerTools(ToolMaterial.WOOD, Items.WOODEN_SWORD, Items.WOODEN_SHOVEL, Items.WOODEN_PICKAXE, Items.WOODEN_AXE, Items.WOODEN_HOE);
+        registerTools(ToolMaterial.STONE, Items.STONE_SWORD, Items.STONE_SHOVEL, Items.STONE_PICKAXE, Items.STONE_AXE, Items.STONE_HOE);
+        registerTools(ToolMaterial.COPPER, Items.COPPER_SWORD, Items.COPPER_SHOVEL, Items.COPPER_PICKAXE, Items.COPPER_AXE, Items.COPPER_HOE);
+        registerTools(ToolMaterial.IRON, Items.IRON_SWORD, Items.IRON_SHOVEL, Items.IRON_PICKAXE, Items.IRON_AXE, Items.IRON_HOE);
+        registerTools(ToolMaterial.GOLD, Items.GOLDEN_SWORD, Items.GOLDEN_SHOVEL, Items.GOLDEN_PICKAXE, Items.GOLDEN_AXE, Items.GOLDEN_HOE);
+        registerTools(ToolMaterial.DIAMOND, Items.DIAMOND_SWORD, Items.DIAMOND_SHOVEL, Items.DIAMOND_PICKAXE, Items.DIAMOND_AXE, Items.DIAMOND_HOE);
+        registerTools(ToolMaterial.NETHERITE, Items.NETHERITE_SWORD, Items.NETHERITE_SHOVEL, Items.NETHERITE_PICKAXE, Items.NETHERITE_AXE, Items.NETHERITE_HOE);
+    }
+
+    /** Replacement for {@code item instanceof TieredItem}: a sword, shovel, pickaxe, axe or hoe. */
+    public static boolean isTieredTool(Item item) {
+        return TIERED_TOOLS.containsKey(item);
+    }
+
+    /** Replacement for {@code item instanceof DiggerItem}: a shovel, pickaxe, axe or hoe. */
+    public static boolean isDiggerTool(Item item) {
+        return isTieredTool(item) && !"sword".equals(TOOL_KINDS.get(item));
+    }
+
+    /**
+     * The kind of tiered tool ("sword", "shovel", "pickaxe", "axe" or "hoe"), or null.
+     * Stands in for grouping tools by their 1.18.2 item class (SwordItem, PickaxeItem, ...), which 26.2 no longer has.
+     */
+    public static String getToolKind(Item item) {
+        return TOOL_KINDS.get(item);
+    }
+
+    /** Replacement for {@code Tier#getLevel()} (wood/gold 0, stone 1, iron 2, diamond 3, netherite 4); copper counts as 1. -1 if not a tool. */
+    public static int getToolLevel(Item item) {
+        ToolMaterial material = TIERED_TOOLS.get(item);
+        if (material == null) return -1;
+        if (material == ToolMaterial.WOOD || material == ToolMaterial.GOLD) return 0;
+        if (material == ToolMaterial.STONE || material == ToolMaterial.COPPER) return 1;
+        if (material == ToolMaterial.IRON) return 2;
+        if (material == ToolMaterial.DIAMOND) return 3;
+        return 4;
+    }
+
+    /** Replacement for {@code Tier#getAttackDamageBonus()}. 0 if not a tool. */
+    public static float getToolAttackDamageBonus(Item item) {
+        ToolMaterial material = TIERED_TOOLS.get(item);
+        return material == null ? 0 : material.attackDamageBonus();
+    }
+
+    /** Replacement for {@code ArmorItem#getSlot()}: the armor slot an item is worn in, or null if it is not armor. */
+    public static EquipmentSlot getArmorSlot(Item item) {
+        Equippable equippable = item.components().get(DataComponents.EQUIPPABLE);
+        if (equippable == null || equippable.slot().getType() != EquipmentSlot.Type.HUMANOID_ARMOR) return null;
+        // Carved pumpkins, heads and elytra are equippable but give no armor; ArmorItem never covered them.
+        ItemAttributeModifiers modifiers = item.components().getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+        boolean givesArmor = modifiers.modifiers().stream().anyMatch(entry -> entry.attribute().is(Attributes.ARMOR));
+        return givesArmor ? equippable.slot() : null;
+    }
+
+    /** Replacement for {@code item instanceof ArmorItem}. */
+    public static boolean isArmor(Item item) {
+        return getArmorSlot(item) != null;
+    }
+
+    /** Replacement for {@code item instanceof Wearable} (armor and elytra). */
+    public static boolean isWearable(Item item) {
+        return isArmor(item) || item == Items.ELYTRA;
+    }
+
+    /** Replacement for {@code Item#getFoodProperties()}: null if the item is not food. */
+    public static FoodProperties getFoodProperties(Item item) {
+        return item.components().get(DataComponents.FOOD);
+    }
+
+    /** Replacement for {@code Item#isEdible()}. */
+    public static boolean isEdible(Item item) {
+        return getFoodProperties(item) != null;
+    }
+
+    /** Replacement for {@code FoodProperties#getSaturationModifier()} (26.2 only stores the resulting saturation). */
+    public static float getSaturationModifier(FoodProperties food) {
+        return food.nutrition() == 0 ? 0 : food.saturation() / (food.nutrition() * 2.0f);
+    }
 }

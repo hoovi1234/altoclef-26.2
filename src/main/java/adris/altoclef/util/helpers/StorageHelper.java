@@ -10,7 +10,7 @@ import adris.altoclef.util.slots.*;
 import baritone.utils.ToolSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
-import net.minecraft.client.gui.screens.OptionsSubScreen;
+import net.minecraft.client.gui.screens.options.OptionsSubScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
@@ -22,13 +22,12 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.FurnaceMenu;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.TieredItem;
-import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.display.RecipeDisplayId;
 import net.minecraft.world.level.block.state.BlockState;
 import org.apache.commons.lang3.ArrayUtils;
 
@@ -47,7 +46,7 @@ public class StorageHelper {
     public static void closeScreen() {
         if (Minecraft.getInstance().player == null)
             return;
-        Screen screen = Minecraft.getInstance().screen;
+        Screen screen = Minecraft.getInstance().gui.screen();
         if (
                 screen != null &&
                 !(screen instanceof PauseScreen) &&
@@ -70,15 +69,15 @@ public class StorageHelper {
         Inventory inv = player.getInventory();
         if (inv != null) {
             if (slot.equals(PlayerSlot.OFFHAND_SLOT))
-                return inv.offhand.stream().findFirst().orElse(ItemStack.EMPTY).copy();
+                return player.getItemBySlot(EquipmentSlot.OFFHAND).copy();
             if (slot.equals(PlayerSlot.ARMOR_HELMET_SLOT))
-                return inv.getArmor(3).copy();
+                return player.getItemBySlot(EquipmentSlot.HEAD).copy();
             if (slot.equals(PlayerSlot.ARMOR_CHESTPLATE_SLOT))
-                return inv.getArmor(2).copy();
+                return player.getItemBySlot(EquipmentSlot.CHEST).copy();
             if (slot.equals(PlayerSlot.ARMOR_LEGGINGS_SLOT))
-                return inv.getArmor(1).copy();
+                return player.getItemBySlot(EquipmentSlot.LEGS).copy();
             if (slot.equals(PlayerSlot.ARMOR_BOOTS_SLOT))
-                return inv.getArmor(0).copy();
+                return player.getItemBySlot(EquipmentSlot.FEET).copy();
         }
         try {
             // We might have messed up and opened the wrong slot.
@@ -145,8 +144,8 @@ public class StorageHelper {
             if (!slot.isSlotInPlayerInventory())
                 continue;
             ItemStack stack = getItemStackInSlot(slot);
-            if (stack.getItem() instanceof TieredItem) {
-                if (stack.getItem().isCorrectToolForDrops(state)) {
+            if (ItemHelper.isTieredTool(stack.getItem())) {
+                if (stack.isCorrectToolForDrops(state)) {
                     double speed = ToolSet.calculateSpeedVsBlock(stack, state);
                     if (speed > highestSpeed) {
                         highestSpeed = speed;
@@ -190,16 +189,16 @@ public class StorageHelper {
         }
 
         // Try throwing away lower tier tools
-        final HashMap<Class, Integer> bestMaterials = new HashMap<>();
-        final HashMap<Class, Slot> bestTool = new HashMap<>();
+        final HashMap<String, Integer> bestMaterials = new HashMap<>();
+        final HashMap<String, Slot> bestTool = new HashMap<>();
         for (Slot slot : PlayerSlot.getCurrentScreenSlots()) {
             ItemStack stack = StorageHelper.getItemStackInSlot(slot);
             if (!ItemHelper.canThrowAwayStack(mod, stack))
                 continue;
             Item item = stack.getItem();
-            if (item instanceof TieredItem tool) {
-                Class c = tool.getClass();
-                int level = tool.getTier().getLevel();
+            if (ItemHelper.isTieredTool(item)) {
+                String c = ItemHelper.getToolKind(item);
+                int level = ItemHelper.getToolLevel(item);
                 int prevBest = bestMaterials.getOrDefault(c, 0);
                 if (level > prevBest) {
                     // We had a WORSE tool before.
@@ -235,8 +234,8 @@ public class StorageHelper {
                 if (ItemHelper.canThrowAwayStack(mod, stack)) {
                     possibleSlots.add(slot);
                 }
-                if (stack.getItem().isEdible()) {
-                    calcTotalFoodScore += Objects.requireNonNull(stack.getItem().getFoodProperties()).getNutrition();
+                if (ItemHelper.isEdible(stack.getItem())) {
+                    calcTotalFoodScore += ItemHelper.getFoodProperties(Objects.requireNonNull(stack.getItem())).nutrition();
                 }
             }
 
@@ -246,8 +245,8 @@ public class StorageHelper {
                 return possibleSlots.stream().min((leftSlot, rightSlot) -> {
                     ItemStack left = StorageHelper.getItemStackInSlot(leftSlot),
                             right = StorageHelper.getItemStackInSlot(rightSlot);
-                    boolean leftIsTool = left.getItem() instanceof TieredItem;
-                    boolean rightIsTool = right.getItem() instanceof TieredItem;
+                    boolean leftIsTool = ItemHelper.isTieredTool(left.getItem());
+                    boolean rightIsTool = ItemHelper.isTieredTool(right.getItem());
                     // Prioritize tools over materials.
                     if (rightIsTool && !leftIsTool) {
                         return -1;
@@ -256,10 +255,10 @@ public class StorageHelper {
                     }
                     if (rightIsTool && leftIsTool) {
                         // Prioritize material type, then durability.
-                        TieredItem leftTool = (TieredItem) left.getItem();
-                        TieredItem rightTool = (TieredItem) right.getItem();
-                        if (leftTool.getTier().getLevel() != rightTool.getTier().getLevel()) {
-                            return leftTool.getTier().getLevel() - rightTool.getTier().getLevel();
+                        int leftLevel = ItemHelper.getToolLevel(left.getItem());
+                        int rightLevel = ItemHelper.getToolLevel(right.getItem());
+                        if (leftLevel != rightLevel) {
+                            return leftLevel - rightLevel;
                         }
                         // We want less damage.
                         return left.getDamageValue() - right.getDamageValue();
@@ -267,8 +266,8 @@ public class StorageHelper {
 
                     // Prioritize food over other things if we lack food.
                     boolean lacksFood = totalFoodScore < 8;
-                    boolean leftIsFood = left.getItem().isEdible() && left.getItem() != Items.SPIDER_EYE;
-                    boolean rightIsFood = right.getItem().isEdible() && right.getItem() != Items.SPIDER_EYE;
+                    boolean leftIsFood = ItemHelper.isEdible(left.getItem()) && left.getItem() != Items.SPIDER_EYE;
+                    boolean rightIsFood = ItemHelper.isEdible(right.getItem()) && right.getItem() != Items.SPIDER_EYE;
                     if (lacksFood) {
                         if (rightIsFood && !leftIsFood) {
                             return -1;
@@ -278,10 +277,10 @@ public class StorageHelper {
                     }
                     // If both are food, pick the better cost.
                     if (leftIsFood && rightIsFood) {
-                        assert left.getItem().getFoodProperties() != null;
-                        assert right.getItem().getFoodProperties() != null;
-                        int leftCost = left.getItem().getFoodProperties().getNutrition() * left.getCount(),
-                                rightCost = right.getItem().getFoodProperties().getNutrition() * right.getCount();
+                        assert ItemHelper.getFoodProperties(left.getItem()) != null;
+                        assert ItemHelper.getFoodProperties(right.getItem()) != null;
+                        int leftCost = ItemHelper.getFoodProperties(left.getItem()).nutrition() * left.getCount(),
+                                rightCost = ItemHelper.getFoodProperties(right.getItem()).nutrition() * right.getCount();
                         return -1 * (leftCost - rightCost);
                     }
 
@@ -325,8 +324,9 @@ public class StorageHelper {
 
     public static boolean isArmorEquipped(AltoClef mod, Item ...any) {
         for (Item item : any) {
-            if (item instanceof ArmorItem armor) {
-                ItemStack equippedStack = mod.getPlayer().getInventory().getArmor(armor.getSlot().getIndex());
+            EquipmentSlot armorSlot = ItemHelper.getArmorSlot(item);
+            if (armorSlot != null) {
+                ItemStack equippedStack = mod.getPlayer().getItemBySlot(armorSlot);
                 if (equippedStack.getItem().equals(item))
                     return true;
             }
@@ -367,8 +367,8 @@ public class StorageHelper {
     public static int calculateInventoryFoodScore(AltoClef mod) {
         int result = 0;
         for (ItemStack stack : mod.getItemStorage().getItemStacksPlayerInventory(true)) {
-            if (stack.isEdible())
-                result += Objects.requireNonNull(stack.getItem().getFoodProperties()).getNutrition() * stack.getCount();
+            if (ItemHelper.isEdible(stack.getItem()))
+                result += ItemHelper.getFoodProperties(Objects.requireNonNull(stack.getItem())).nutrition() * stack.getCount();
         }
         return result;
     }
@@ -548,7 +548,7 @@ public class StorageHelper {
     }
 
     public static void instantFillRecipeViaBook(AltoClef mod, CraftingRecipe recipe, Item output, boolean craftAll) {
-        Optional<Recipe> recipeToSend = JankCraftingRecipeMapping.getMinecraftMappedRecipe(recipe, output);
+        Optional<RecipeDisplayId> recipeToSend = JankCraftingRecipeMapping.getMinecraftMappedRecipe(recipe, output);
         if (recipeToSend.isPresent()) {
             mod.getController().handlePlaceRecipe(Minecraft.getInstance().player.containerMenu.containerId, recipeToSend.get(), craftAll);
         } else {

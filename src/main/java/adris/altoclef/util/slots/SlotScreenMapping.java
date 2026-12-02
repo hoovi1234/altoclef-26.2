@@ -30,7 +30,7 @@ public class SlotScreenMapping {
 
     @SuppressWarnings("unchecked")
     public static boolean isScreenOpen(Class slotType) {
-        Screen screen = Minecraft.getInstance().screen;
+        Screen screen = Minecraft.getInstance().gui.screen();
         for (SlotScreenMappingEntry entry : _classList) {
             if (slotType == entry.type || slotType.isAssignableFrom(entry.type)) {
                 return entry.inScreen.test(screen);
@@ -40,7 +40,7 @@ public class SlotScreenMapping {
     }
 
     public static Slot getFromScreen(int slot, boolean inventory) {
-        Screen screen = Minecraft.getInstance().screen;
+        Screen screen = Minecraft.getInstance().gui.screen();
         for (SlotScreenMappingEntry entry : _classList) {
             if (entry.inScreen.test(screen)) {
                 return entry.getSlot.apply(slot, inventory);
