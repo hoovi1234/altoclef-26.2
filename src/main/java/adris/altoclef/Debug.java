@@ -28,7 +28,7 @@ public class Debug {
             if (prefix) {
                 message = "\u00A72\u00A7l\u00A7o" + getLogPrefix() + "\u00A7r" + message;
             }
-            Minecraft.getInstance().player.displayClientMessage(Component.nullToEmpty(message), false);
+            Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(Component.nullToEmpty(message));
             //MinecraftClient.getInstance().player.sendChatMessage(msg);
         } else {
             logInternal(message);
@@ -48,7 +48,7 @@ public class Debug {
         if (jankModInstance != null && !jankModInstance.getModSettings().shouldHideAllWarningLogs()) {
             if (Minecraft.getInstance() != null && Minecraft.getInstance().player != null) {
                 String msg = "\u00A72\u00A7l\u00A7o" + getLogPrefix() + "\u00A7c" + message + "\u00A7r";
-                Minecraft.getInstance().player.displayClientMessage(Component.nullToEmpty(msg), false);
+                Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(Component.nullToEmpty(msg));
                 //MinecraftClient.getInstance().player.sendChatMessage(msg);
             }
         }
@@ -65,7 +65,7 @@ public class Debug {
         System.err.println(stacktrace);
         if (Minecraft.getInstance() != null && Minecraft.getInstance().player != null) {
             String msg = "\u00A72\u00A7l\u00A7c" + getLogPrefix() + "[ERROR] " + message + "\nat:\n" + stacktrace + "\u00A7r";
-            Minecraft.getInstance().player.displayClientMessage(Component.nullToEmpty(msg), false);
+            Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(Component.nullToEmpty(msg));
         }
     }
 

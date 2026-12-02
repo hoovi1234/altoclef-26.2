@@ -111,7 +111,7 @@ public class PlaceBedAndSetSpawnTask extends Task {
         _wasSleeping = false;
 
         _respawnPointSetMessageCheck = EventBus.subscribe(ChatMessageEvent.class, evt -> {
-            String msg = evt.message.getContents();
+            String msg = evt.message.getString();
             if (msg.contains("Respawn point set")) {
                 _spawnSet = true;
                 _inBedTimer.reset();
@@ -152,7 +152,7 @@ public class PlaceBedAndSetSpawnTask extends Task {
             return new DefaultGoToDimensionTask(Dimension.OVERWORLD);
         }
 
-        Screen screen = Minecraft.getInstance().screen;
+        Screen screen = Minecraft.getInstance().gui.screen();
         if (!_stayInBed && _inBedTimer.elapsed() && screen instanceof InBedChatScreen) {
             _progressChecker.reset();
             setDebugState("Sleeping...");
@@ -202,7 +202,7 @@ public class PlaceBedAndSetSpawnTask extends Task {
                         /*
                         BlockPos targetMove = toSleepIn.offset(side).offset(side); // Twice, juust to make sure...
                          */
-                        return new GetToBlockTask(_bedForSpawnPoint.offset(side.getNormal()));
+                        return new GetToBlockTask(_bedForSpawnPoint.offset(side.getUnitVec3i()));
                     } catch (IllegalArgumentException e) {
                         // If bed is not loaded, this will happen. In that case just get to the bed first.
                     }

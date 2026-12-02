@@ -1,5 +1,6 @@
 package adris.altoclef.commands;
 
+import adris.altoclef.mixins.OptionInstanceAccessor;
 import adris.altoclef.AltoClef;
 import adris.altoclef.Debug;
 import adris.altoclef.commandsystem.Arg;
@@ -18,7 +19,7 @@ public class SetGammaCommand extends Command {
     protected void call(AltoClef mod, ArgParser parser) throws CommandException {
         double gammaValue = parser.get(Double.class);
         Debug.logMessage("Gamma set to " + gammaValue);
-        Minecraft.getInstance().options.gamma = gammaValue;
+        ((OptionInstanceAccessor) (Object) Minecraft.getInstance().options.gamma()).altoclef$setValueUnchecked(gammaValue);
 
     }
 

@@ -1,11 +1,11 @@
 package adris.altoclef.commands;
 
+import adris.altoclef.util.helpers.ItemHelper;
 import adris.altoclef.AltoClef;
 import adris.altoclef.commandsystem.*;
 import adris.altoclef.tasks.misc.EquipArmorTask;
 import adris.altoclef.util.ItemTarget;
 import java.util.Locale;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
@@ -50,7 +50,7 @@ public class EquipCommand extends Command {
         }
         for(ItemTarget item : items){
             for(Item i : item.getMatches()){
-                if(!(i instanceof ArmorItem)){
+                if(!ItemHelper.isArmor(i)){
                     items=null; // flag items as "bad" if any of the items are not ArmorItems
                     break;
                 }

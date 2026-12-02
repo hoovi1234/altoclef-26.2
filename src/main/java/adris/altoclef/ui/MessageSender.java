@@ -74,7 +74,12 @@ public class MessageSender {
             Debug.logError("Failed to send chat message as no client loaded.");
             return;
         }
-        Minecraft.getInstance().player.chat(message);
+        // 26.2: LocalPlayer#chat is gone; commands and chat are sent separately (as ChatScreen does).
+        if (message.startsWith("/")) {
+            Minecraft.getInstance().player.connection.sendCommand(message.substring(1));
+        } else {
+            Minecraft.getInstance().player.connection.sendChat(message);
+        }
     }
 
     private static abstract class BaseMessage {
