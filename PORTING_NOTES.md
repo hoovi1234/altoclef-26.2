@@ -6,7 +6,13 @@ Status: **in progress.**
 - ✅ Gradle 9.8.2 / Loom 1.19.7 on 1.18.2.
 - ✅ Yarn → Mojang names on 1.18.2. It builds, and all 22 mixin targets were checked.
 - ✅ Baritone hooks forward-ported to `v1.19.0` (local, see §3.2).
-- ⏳ Jump to 26.2.
+- ✅ Jump to 26.2: `./gradlew build -Paltoclef.development` succeeds and the jar
+  nests Baritone (see §4b). It was a direct jump; the 1.21.11 compile-only stop
+  wasn't needed.
+- ⏳ Baritone wired into the default build (waiting on the fork and the §3.3
+  decision). Until then CI on `port/26.2` fails on purpose with "Baritone for
+  26.2 is not wired into the build yet".
+- ⏳ In-game smoke test (§6).
 
 Baseline: `origin/main` at `af22e3b`, which matches the upstream
 `gaucho-matrero/altoclef` commit. That baseline is Minecraft 1.18.2, Yarn
@@ -139,6 +145,101 @@ inside the submodule. AltoClef then compiles against the unoptimized jar and
 hacking on Baritone. (`deps/` is used because `baritone/` is already
 git-ignored for that development flow.)
 
+## 4b. What changed for 26.2
+
+The jump was committed by area. The tree only compiles again at the end of the
+series (`build:` through `fix(world/entities):`). Every change below replaces an
+API that no longer exists; logic was kept as it was unless noted.
+
+**Build.** The `net.fabricmc.fabric-loom` plugin (no remapping) with Java 25,
+Loader 0.20.1, Fabric API 0.161.0+26.2. Loom 1.19 can't nest a plain file
+dependency, so in development mode the local Baritone jar comes from a `flatDir`
+module. `fabric.mod.json` now declares `fabricloader >=0.20.1`,
+`minecraft ~26.2`, `java >=25` and `baritone`. AltoClef doesn't call Fabric API,
+so it isn't required.
+
+**Mixins** (all 22 checked against the decompiled 26.2 sources).
+
+| Mixin | 26.2 change |
+|---|---|
+| `ClientOpenScreenMixin` | `Minecraft#setScreen` → `Gui#setScreen` |
+| `ClientUIMixin` | `Gui#render(PoseStack,float)` → `Hud#extractRenderState(GuiGraphicsExtractor, DeltaTracker)` |
+| `GameOverlayMixin` | `Gui#setOverlayMessage` → `Hud#setOverlayMessage` |
+| `ChatInputMixin` | `LocalPlayer#chat` → `ClientPacketListener#sendChat` (non-`/` messages; `@` commands are caught here) |
+| `ChatReadMixin` | `StandardChatListener#handle` → `ChatListener#handlePlayerChatMessage` / `handleDisguisedChatMessage` / `handleSystemMessage`; publishes the decorated text so Butler's whisper parsing still sees `<name> whispers to you: …` |
+| `ClientInteractWithBlockMixin` | `useItemOn` lost its `ClientLevel` parameter |
+| `LoadChunkMixin` | `replaceWithPacketData` takes a heightmap map; `drop(ChunkPos)` |
+| `WorldBlockModifiedMixin` | `onBlockStateChange` → `updatePOIOnBlockStateChange` |
+| `EntityAccessor` | `isInsidePortal` field → `portalProcess` (`PortalProcessor`), checked for a nether portal |
+| `PersistentProjectileEntityAccessor` | `inGround` field → `isInGround()` invoker |
+| `OptionInstanceAccessor` (new) | needed for `@gamma`, see below |
+| `ClientPlayerInteractionAccessor` | **disabled** (removed from `altoclef.mixins.json`, source kept with a comment). `MultiPlayerGameMode#sendBlockAction` no longer exists; block actions are built inline with a prediction sequence. Nothing in AltoClef calls this invoker, so behavior is unchanged. |
+| Unchanged targets | `AbstractFurnaceScreenHandlerAccessor`, `BlockModifiedByPlayerMixin`, `ClientBlockBreakAccessor`/`Mixin`, `ClientConnectionAccessor`, `ClientTickMixin`, `EntryMixin`, `PlayerCollidesWithEntityMixin`, `SlotClickMixin` (26.2 `doClick` still recurses into itself) |
+
+**Items and inventory.**
+- `TieredItem`, `DiggerItem`, `ArmorItem`, `Wearable` and `Item#getFoodProperties`
+  were removed. New `ItemHelper` helpers reproduce the 1.18.2 checks:
+  - Tool tier comes from a table of vanilla swords and tools. Copper counts as
+    stone level. Spears (new) are not treated as tiered tools, matching 1.18.2.
+  - The armor slot comes from the `equippable` component, but only for items
+    that give armor (so not pumpkins, heads or elytra).
+  - Food comes from the `food` component. `getSaturationModifier` recomputes the
+    old modifier, because 26.2 stores the resulting saturation.
+- Throwing away duplicate tools used to group by item class. It now groups by
+  tool kind (sword/shovel/pickaxe/axe/hoe).
+- Colored items (wool, dye, beds, …) and copper blocks are `ColorCollection` /
+  `WeatheringCopperCollection` now. `Items.RED_WOOL` became `Items.WOOL.red()`,
+  and `COPPER_BLOCK` became `.weathering().unaffected()`. `Items.CHAIN` →
+  `IRON_CHAIN`, and `GRASS` → `SHORT_GRASS`.
+- Inventory: `selected` and `items` are private, and armor and offhand live in
+  the player's equipment. The old order is kept: feet, legs, chest, head,
+  offhand.
+- `ClickType` → `ContainerInput`, and `handleInventoryMouseClick` →
+  `handleContainerInput`.
+- **Recipe book crafting:** the client no longer has a `RecipeManager`.
+  `JankCraftingRecipeMapping` now searches the player's recipe book
+  (`RecipeDisplayEntry`) and sends a `RecipeDisplayId`.
+  - The server only accepted unlocked recipes in 1.18.2 too, so coverage is the
+    same.
+  - The book changes as recipes unlock, so the mapping is rebuilt on each lookup
+    instead of cached.
+- Fuel burn times come from `level.fuelValues()`, which are data-driven.
+- Curse of Binding is detected through the enchantments component.
+
+**Chat and commands.**
+- `MessageSender` sends `/…` with `sendCommand` and everything else with
+  `sendChat`.
+- `Debug` writes straight into the chat HUD, as `displayClientMessage` did, so
+  AltoClef's own messages don't loop back through `ChatReadMixin`.
+- `@gamma`: `OptionInstance#set` rejects gamma outside 0..1. To keep values like
+  `@gamma 1000` working (as in 1.18.2), the value is set through an accessor.
+
+**Rendering.** The task-chain overlay is drawn with
+`GuiGraphicsExtractor#text(..., dropShadow=false)`, matching `Font#draw`.
+
+**World and entities.**
+- Entity classes moved into sub-packages (imports updated automatically from a
+  class index of the 26.2 jar).
+- `ChunkPos` and `BlockPos` became records/factories (`x()`, `containing()`).
+- `getNormal` → `getUnitVec3i`; `onGround()`; `level()`; overworld clock time.
+- Dimension checks:
+  - `ultraWarm` became the `water_evaporates` environment attribute.
+  - The nether/overworld/end detection uses that attribute plus the overworld
+    dimension key (`natural()` no longer exists).
+- Damage estimate (`EntityHelper.calculateResultingPlayerDamage`, used by MLG
+  fall checks): vanilla's version now needs a `ServerLevel`. The client-side
+  estimate is rebuilt with damage type tags and the 1.18.2 protection-enchantment
+  rules.
+- Hostility checks that used `isPreventingPlayerRest` (which needs a
+  `ServerLevel`) keep their 1.18.2 client-side results: an enderman is hostile
+  when creepy, and a zombified piglin is never treated as hostile.
+- Entity interaction, `useItem` and `useItemOn` use the new signatures.
+- Sign editing sends `KeyEvent`/`CharacterEvent`.
+- Reconnecting uses the new `ConnectScreen.startConnecting`.
+
+**Code from other forks:** none copied. MiranCZ and kiaclef were not needed;
+every change above was written against the decompiled 26.2 sources.
+
 ## 5. API areas expected to break
 
 | Area | Affected code (the 20 mixins are listed in `altoclef.mixins.json`) |
@@ -188,9 +289,35 @@ Allowed hosts:
   upstream's `distanceTrim` and placement logic apply. Test placing and
   destroying blocks in game.
 
+### Disabled
+- `ClientPlayerInteractionAccessor` mixin (unused, target removed). See §4b.
+
+### Behavior changes needed by 26.2
+- `PlaceBedAndSetSpawnTask` now matches "Respawn point set" on
+  `Component#getString()`. In 1.18.2 it used `getContents()`, which returns an
+  empty string for translatable messages, so that check probably never matched.
+  The overlay-message check next to it is unchanged.
+- Spears and copper tools: copper counts as stone tier. Spears are not tiered
+  tools, as before.
+
 ### Known pre-existing quirks (kept for behavior parity)
 - Baritone `MovementHelper.isWater` treats still lava as water (the fork's
   operator precedence). This is unchanged from 1.18.2.
+- `FoodChain` adds the saturation *modifier* to the current saturation (as in
+  1.18.2), not the real saturation gain.
+
+### Known issues / open items
+- CI on `port/26.2` can't pass until Baritone is consumed from the fork (§3.3).
+  The workflow already checks out submodules.
+- `fabric.mod.json` still says version `0.4.1a` while `gradle.properties` says
+  `0.4.0`. This mismatch was already in 1.18.2 and is left as is.
 
 ### Needs manual testing in game
-_To be filled in after the 26.2 build works._
+- Startup with every mixin applied (first checked with `runClient`, §6).
+- `@help`, `@get dirt`, `@goto <x> <y> <z>`.
+- Crafting through the recipe book (`@get crafting_table`, `@get stone_pickaxe`)
+  and smelting (`@get iron_ingot`).
+- Butler whispers on a server (`/msg` formatting differs between servers).
+- MLG water bucket (damage estimate), nether portal detection, armor equipping
+  (`@equip`), food choice, sign placing, death/respawn and reconnect.
+- Task-chain HUD overlay and `@gamma`.
