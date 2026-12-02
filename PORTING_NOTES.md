@@ -12,7 +12,8 @@ Status: **in progress.**
 - ⏳ Baritone wired into the default build (waiting on the fork and the §3.3
   decision). Until then CI on `port/26.2` fails on purpose with "Baritone for
   26.2 is not wired into the build yet".
-- ⏳ In-game smoke test (§6).
+- ✅ In-game smoke test with `runClient`: `@help`, `@get dirt`, `@goto` and
+  `@get crafting_table` all work (§6).
 
 Baseline: `origin/main` at `af22e3b`, which matches the upstream
 `gaucho-matrero/altoclef` commit. That baseline is Minecraft 1.18.2, Yarn
@@ -174,7 +175,8 @@ so it isn't required.
 | `PersistentProjectileEntityAccessor` | `inGround` field → `isInGround()` invoker |
 | `OptionInstanceAccessor` (new) | needed for `@gamma`, see below |
 | `ClientPlayerInteractionAccessor` | **disabled** (removed from `altoclef.mixins.json`, source kept with a comment). `MultiPlayerGameMode#sendBlockAction` no longer exists; block actions are built inline with a prediction sequence. Nothing in AltoClef calls this invoker, so behavior is unchanged. |
-| Unchanged targets | `AbstractFurnaceScreenHandlerAccessor`, `BlockModifiedByPlayerMixin`, `ClientBlockBreakAccessor`/`Mixin`, `ClientConnectionAccessor`, `ClientTickMixin`, `EntryMixin`, `PlayerCollidesWithEntityMixin`, `SlotClickMixin` (26.2 `doClick` still recurses into itself) |
+| `BlockModifiedByPlayerMixin` | `playerWillDestroy` returns `BlockState` now, so the handler takes `CallbackInfoReturnable` (found by `runClient`) |
+| Unchanged targets | `AbstractFurnaceScreenHandlerAccessor`, `ClientBlockBreakAccessor`/`Mixin`, `ClientConnectionAccessor`, `ClientTickMixin`, `EntryMixin`, `PlayerCollidesWithEntityMixin`, `SlotClickMixin` (26.2 `doClick` still recurses into itself) |
 
 **Items and inventory.**
 - `TieredItem`, `DiggerItem`, `ArmorItem`, `Wearable` and `Item#getFoodProperties`
@@ -256,14 +258,29 @@ every change above was written against the decompiled 26.2 sources.
 | Networking, chunk loading, ticks | `ClientConnectionAccessor`, `LoadChunkMixin`, `ClientTickMixin`, `EntryMixin` |
 | Gameplay changes that may affect behavior | Netherite needs an upgrade smithing template (1.20), along with other recipe and loot changes. I'll keep the original logic and record any visible effect as a known issue. |
 
-## 6. Verification plan
+## 6. Verification plan and results
 
-- Run `./gradlew build` on JDK 25 (`openjdk-25-jdk-headless` is available
-  through apt in this container) and get the CI workflow passing on `port/26.2`.
-- Try `runClient` headless with Xvfb and Mesa (llvmpipe). If it starts, test
-  `@help`, `@get dirt` and `@goto` in a singleplayer world, possibly driven by
-  Fabric API's client game-test module. If it can't run here, I'll say so below
-  rather than claim it works.
+- `./gradlew build -Paltoclef.development` on JDK 25 succeeds. It produces
+  `build/libs/altoclef-0.4.0.jar` with Baritone and Jackson nested.
+- **`runClient` smoke test (2026-12-02).** Setup:
+  - Xvfb with Mesa llvmpipe (OpenGL 4.5 core), offline dev account, new
+    Survival world (Normal difficulty).
+  - Input was typed with `xdotool` and checked against screenshots and the
+    client log.
+
+  | Check | Result |
+  |---|---|
+  | Game starts with every AltoClef and Baritone mixin applied | ✅ No mixin errors after one fix (`BlockModifiedByPlayerMixin`). `ALTO CLEF: Global Init` is logged from the title screen hook. |
+  | Task overlay on the HUD | ✅ "(no task running)" is drawn top-left. |
+  | `@help` | ✅ Full command list printed; the message was not sent to the server. |
+  | `@get dirt` | ✅ Mined one dirt block. "User task FINISHED. Took 2.352 seconds." |
+  | `@coords` | ✅ `-50, 74, -29 (Current dimension: OVERWORLD)` |
+  | `@goto -20 -10` | ✅ Walked there in 7.8 s; `@coords` then gave `-20, 72, -10`. |
+  | `@get crafting_table` | ✅ Chopped a log, crafted planks and a crafting table in 31 s. |
+
+  Nothing else in §8's manual-testing list was exercised. That includes
+  multiplayer, Butler and long tasks such as `@gamer`.
+- CI on `port/26.2` will pass once Baritone is wired in (§3.3).
 
 ## 7. Environment notes
 
@@ -313,10 +330,9 @@ Allowed hosts:
   `0.4.0`. This mismatch was already in 1.18.2 and is left as is.
 
 ### Needs manual testing in game
-- Startup with every mixin applied (first checked with `runClient`, §6).
-- `@help`, `@get dirt`, `@goto <x> <y> <z>`.
-- Crafting through the recipe book (`@get crafting_table`, `@get stone_pickaxe`)
-  and smelting (`@get iron_ingot`).
+- Already checked once in singleplayer (§6): startup, HUD, `@help`, `@get dirt`,
+  `@goto`, `@get crafting_table`.
+- Crafting-table crafting (`@get stone_pickaxe`) and smelting (`@get iron_ingot`).
 - Butler whispers on a server (`/msg` formatting differs between servers).
 - MLG water bucket (damage estimate), nether portal detection, armor equipping
   (`@equip`), food choice, sign placing, death/respawn and reconnect.
