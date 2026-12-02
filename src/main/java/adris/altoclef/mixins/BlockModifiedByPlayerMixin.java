@@ -1,5 +1,6 @@
 package adris.altoclef.mixins;
 
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import adris.altoclef.eventbus.EventBus;
 import adris.altoclef.eventbus.events.BlockBrokenEvent;
 import net.minecraft.core.BlockPos;
@@ -22,7 +23,8 @@ public class BlockModifiedByPlayerMixin {
             method = "playerWillDestroy",
             at = @At("HEAD")
     )
-    public void onBlockBroken(Level world, BlockPos pos, BlockState state, Player player, CallbackInfo ci) {
+    // 26.2: playerWillDestroy returns the BlockState now.
+    public void onBlockBroken(Level world, BlockPos pos, BlockState state, Player player, CallbackInfoReturnable<BlockState> ci) {
         if (player.level() == world) {
             BlockBrokenEvent evt = new BlockBrokenEvent();
             evt.blockPos = pos;
